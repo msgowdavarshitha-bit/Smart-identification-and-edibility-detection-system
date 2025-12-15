@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Webcam Debug</title>
+    <link rel="stylesheet" href="webcam.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            margin: 25px 0;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        .section-title {
+            color: #444;
+            margin-top: 0;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        button:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-ok {
+            background-color: #4CAF50;
+        }
+        .status-error {
+            background-color: #f44336;
+        }
+        .status-warning {
+            background-color: #ff9800;
+        }
+        .status-unknown {
+            background-color: #9e9e9e;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            min-height: 60px;
+            border-left: 4px solid #667eea;
+        }
+        #captured-image {
+            max-width: 100%;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .log-container {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 3px 0;
+            border-bottom: 1px solid #333;
+        }
+        .log-timestamp {
+            color: #569cd6;
+        }
+        .log-info {
+            color: #6a9955;
+        }
+        .log-warn {
+            color: #d7ba7d;
+        }
+        .log-error {
+            color: #f48771;
+        }
+        .check-item {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .check-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .check-status {
+            display: flex;
+            align-items: center;
+            margin-top: 5px;
+        }
+        .permission-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .permission-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .permission-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        .permission-status {
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        .success { color: #4CAF50; }
+        .warning { color: #ff9800; }
+        .error { color: #f44336; }
+        .info { color: #2196F3; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-camera"></i> Comprehensive Webcam Debug Tool</h1>
+        <p class="subtitle">Diagnostic tool to identify and fix webcam issues</p>
+        
+        <div class="test-section">
+            <h2 class="section-title"><i class="fas fa-check-circle"></i> System Checks</h2>
+            <div class="check-item">
+                <div class="check-title">Browser Compatibility Check</div>
+                <div id="browser-check" class="check-status">
+                    <span class="status-indicator status-unknown"></span>
+                    <span>Checking browser support...</span>
+                </div>
+            </div>
+            <div class="check-item">
+                <div class="check-title">Media Devices API Check</div>
+                <div id="api-check" class="check-status">
+                    <span class="status-indicator status-unknown"></span>
+                    <span>Checking MediaDevices API...</span>
+                </div>
+            </div>
+            <div class="check-item">
+                <div class="check-title">HTTPS Context Check</div>
+                <div id="https-check" class="check-status">
+                    <span class="status-indicator status-unknown"></span>
+                    <span>Checking secure context...</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="section-title"><i class="fas fa-shield-alt"></i> Permission Status</h2>
+            <div class="permission-grid">
+                <div class="permission-card">
+                    <div class="permission-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <div>Camera</div>
+                    <div id="camera-permission" class="permission-status">Unknown</div>
+                </div>
+                <div class="permission-card">
+                    <div class="permission-icon">
+                        <i class="fas fa-microphone"></i>
+                    </div>
+                    <div>Microphone</div>
+                    <div id="mic-permission" class="permission-status">Unknown</div>
+                </div>
+                <div class="permission-card">
+                    <div class="permission-icon">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <div>Screen</div>
+                    <div id="screen-permission" class="permission-status">Unknown</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="section-title"><i class="fas fa-cogs"></i> Webcam Tests</h2>
+            <div style="text-align: center;">
+                <button id="test-browser-support">
+                    <i class="fas fa-browser"></i> Test Browser Support
+                </button>
+                <button id="request-permissions">
+                    <i class="fas fa-key"></i> Request Permissions
+                </button>
+                <button id="test-webcam" class="btn-success">
+                    <i class="fas fa-video"></i> Start Webcam Test
+                </button>
+                <button id="stop-webcam" class="btn-danger" disabled>
+                    <i class="fas fa-stop"></i> Stop Webcam
+                </button>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="section-title"><i class="fas fa-terminal"></i> Debug Console</h2>
+            <div id="log" class="log-container"></div>
+            <div style="text-align: center; margin-top: 15px;">
+                <button id="clear-log">
+                    <i class="fas fa-trash"></i> Clear Log
+                </button>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2 class="section-title"><i class="fas fa-image"></i> Results</h2>
+            <div id="result">No tests run yet. Click a button above to start testing.</div>
+            <img id="captured-image" style="display: none;" alt="Captured from webcam">
+        </div>
+    </div>
+
+    <!-- Load the webcam integration script -->
+    <script src="webcam-integration.js"></script>
+    
+    <script>
+        // Custom log function to display messages in the UI
+        function log(level, message) {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry log-${level}`;
+            logEntry.innerHTML = `<span class="log-timestamp">[${timestamp}]</span> ${message}`;
+            logElement.appendChild(logEntry);
+            logElement.scrollTop = logElement.scrollHeight;
+            
+            // Also log to console
+            console[level](`[${timestamp}] ${message}`);
+        }
+        
+        // Update check status
+        function updateCheckStatus(elementId, status, message) {
+            const element = document.getElementById(elementId);
+            const indicator = element.querySelector('.status-indicator');
+            
+            indicator.className = 'status-indicator';
+            if (status === 'ok') {
+                indicator.classList.add('status-ok');
+            } else if (status === 'error') {
+                indicator.classList.add('status-error');
+            } else if (status === 'warning') {
+                indicator.classList.add('status-warning');
+            } else {
+                indicator.classList.add('status-unknown');
+            }
+            
+            element.innerHTML = `
+                <span class="status-indicator ${status === 'ok' ? 'status-ok' : status === 'error' ? 'status-error' : status === 'warning' ? 'status-warning' : 'status-unknown'}"></span>
+                <span>${message}</span>
+            `;
+        }
+        
+        // Update permission status
+        function updatePermissionStatus(elementId, status, message) {
+            const element = document.getElementById(elementId);
+            element.textContent = message;
+            element.className = 'permission-status ' + status;
+        }
+        
+        // Check browser support
+        function checkBrowserSupport() {
+            log('info', 'Checking browser support...');
+            
+            const checks = {
+                mediaDevices: !!navigator.mediaDevices,
+                getUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                secureContext: window.isSecureContext,
+                webkitGetUserMedia: !!navigator.webkitGetUserMedia,
+                mozGetUserMedia: !!navigator.mozGetUserMedia
+            };
+            
+            log('info', `MediaDevices API: ${checks.mediaDevices ? 'Available' : 'Not available'}`);
+            log('info', `getUserMedia: ${checks.getUserMedia ? 'Supported' : 'Not supported'}`);
+            log('info', `Secure Context: ${checks.secureContext ? 'Yes' : 'No'}`);
+            
+            updateCheckStatus('browser-check', checks.getUserMedia ? 'ok' : 'error', 
+                checks.getUserMedia ? 'Browser fully supports webcam access' : 'Browser does not support webcam access');
+            updateCheckStatus('api-check', checks.mediaDevices ? 'ok' : 'error', 
+                checks.mediaDevices ? 'MediaDevices API available' : 'MediaDevices API not available');
+            updateCheckStatus('https-check', checks.secureContext ? 'ok' : 'warning', 
+                checks.secureContext ? 'Running in secure context' : 'Not in secure context (may affect camera access)');
+            
+            document.getElementById('result').innerHTML = `
+                <h3>Browser Support Check Complete</h3>
+                <p><strong>MediaDevices API:</strong> ${checks.mediaDevices ? '✅ Available' : '❌ Not available'}</p>
+                <p><strong>getUserMedia:</strong> ${checks.getUserMedia ? '✅ Supported' : '❌ Not supported'}</p>
+                <p><strong>Secure Context:</strong> ${checks.secureContext ? '✅ Yes' : '⚠️ No (HTTPS recommended)'}</p>
+                ${!checks.getUserMedia ? '<p class="error">Your browser does not support webcam access. Please try a modern browser like Chrome, Firefox, or Edge.</p>' : ''}
+            `;
+        }
+        
+        // Check permissions
+        async function checkPermissions() {
+            if (!navigator.permissions) {
+                log('warn', 'Permissions API not available in this browser');
+                updatePermissionStatus('camera-permission', 'warning', 'API not available');
+                updatePermissionStatus('mic-permission', 'warning', 'API not available');
+                updatePermissionStatus('screen-permission', 'warning', 'API not available');
+                return;
+            }
+            
+            try {
+                const cameraPermission = await navigator.permissions.query({name: 'camera'});
+                updatePermissionStatus('camera-permission', cameraPermission.state, cameraPermission.state);
+                log('info', `Camera permission: ${cameraPermission.state}`);
+                
+                cameraPermission.onchange = function() {
+                    updatePermissionStatus('camera-permission', cameraPermission.state, cameraPermission.state);
+                    log('info', `Camera permission changed to: ${cameraPermission.state}`);
+                };
+            } catch (error) {
+                log('error', `Error checking camera permission: ${error.message}`);
+                updatePermissionStatus('camera-permission', 'error', 'Error');
+            }
+            
+            try {
+                const micPermission = await navigator.permissions.query({name: 'microphone'});
+                updatePermissionStatus('mic-permission', micPermission.state, micPermission.state);
+                log('info', `Microphone permission: ${micPermission.state}`);
+                
+                micPermission.onchange = function() {
+                    updatePermissionStatus('mic-permission', micPermission.state, micPermission.state);
+                    log('info', `Microphone permission changed to: ${micPermission.state}`);
+                };
+            } catch (error) {
+                log('error', `Error checking microphone permission: ${error.message}`);
+                updatePermissionStatus('mic-permission', 'error', 'Error');
+            }
+            
+            try {
+                const screenPermission = await navigator.permissions.query({name: 'display-capture'});
+                updatePermissionStatus('screen-permission', screenPermission.state, screenPermission.state);
+                log('info', `Screen capture permission: ${screenPermission.state}`);
+                
+                screenPermission.onchange = function() {
+                    updatePermissionStatus('screen-permission', screenPermission.state, screenPermission.state);
+                    log('info', `Screen capture permission changed to: ${screenPermission.state}`);
+                };
+            } catch (error) {
+                log('error', `Error checking screen capture permission: ${error.message}`);
+                updatePermissionStatus('screen-permission', 'error', 'Error');
+            }
+        }
+        
+        // Request permissions
+        async function requestPermissions() {
+            log('info', 'Requesting camera permissions...');
+            
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({video: true, audio: false});
+                log('info', 'Camera permission granted');
+                
+                // Stop all tracks immediately
+                stream.getTracks().forEach(track => track.stop());
+                log('info', 'Camera stream stopped');
+                
+                updatePermissionStatus('camera-permission', 'success', 'Granted');
+                document.getElementById('result').innerHTML = `
+                    <h3>Permissions Granted</h3>
+                    <p class="success">Camera access permission has been granted!</p>
+                    <p>You can now test the webcam.</p>
+                `;
+            } catch (error) {
+                log('error', `Permission denied: ${error.message}`);
+                updatePermissionStatus('camera-permission', 'error', 'Denied');
+                document.getElementById('result').innerHTML = `
+                    <h3>Permission Denied</h3>
+                    <p class="error">Camera access was denied: ${error.message}</p>
+                    <p>Please check your browser settings and allow camera access for this site.</p>
+                `;
+            }
+        }
+        
+        // Global variables
+        let webcamIntegration = null;
+        let currentStream = null;
+        
+        // Test webcam with our integration
+        function testWebcam() {
+            log('info', 'Initializing webcam test...');
+            document.getElementById('result').innerHTML = 'Initializing webcam integration...';
+            
+            try {
+                // Check if mediaDevices is available
+                if (!navigator.mediaDevices) {
+                    const errorMsg = 'Media devices not supported in your browser.';
+                    log('error', errorMsg);
+                    document.getElementById('result').innerHTML = `<h3>Error</h3><p class="error">${errorMsg}</p>`;
+                    return;
+                }
+                
+                log('info', 'Media devices API is available');
+                
+                // Initialize the webcam integration
+                webcamIntegration = new WebcamIntegration();
+                log('info', 'WebcamIntegration instance created');
+                
+                // Override the init method to get access to the stream
+                const originalInit = webcamIntegration.init;
+                webcamIntegration.init = function(onCapture, onCancel) {
+                    // Store reference to callbacks
+                    this._onCapture = onCapture;
+                    this._onCancel = onCancel;
+                    
+                    // Call original init
+                    return originalInit.call(this, onCapture, onCancel);
+                };
+                
+                // Define callbacks
+                const onCapture = async (imageData) => {
+                    log('info', 'Image captured successfully!');
+                    document.getElementById('result').innerHTML = 'Image captured successfully! Displaying preview...';
+                    const capturedImage = document.getElementById('captured-image');
+                    capturedImage.src = imageData;
+                    capturedImage.style.display = 'block';
+                    
+                    log('info', `Image data URL length: ${imageData.length}`);
+                    
+                    document.getElementById('result').innerHTML = `
+                        <h3>Capture Successful!</h3>
+                        <p class="success">Image captured and displayed below.</p>
+                        <p>In the actual application, this image would be sent to the backend for detection.</p>
+                    `;
+                    
+                    // Enable stop button
+                    document.getElementById('stop-webcam').disabled = false;
+                };
+                
+                const onCancel = () => {
+                    log('info', 'Webcam session cancelled by user');
+                    document.getElementById('result').innerHTML = 'Webcam session cancelled by user.';
+                    document.getElementById('stop-webcam').disabled = true;
+                };
+                
+                log('info', 'Initializing the webcam component');
+                // Initialize the webcam component
+                webcamIntegration.init(onCapture, onCancel);
+                
+                // Disable start button, enable stop button
+                document.getElementById('test-webcam').disabled = true;
+                document.getElementById('stop-webcam').disabled = false;
+            } catch (error) {
+                log('error', `Initialization error: ${error.message}`);
+                console.error('Initialization error:', error);
+                document.getElementById('result').innerHTML = `
+                    <h3>Initialization Error</h3>
+                    <p class="error"><strong>Error:</strong> ${error.message || 'Failed to initialize webcam integration'}</p>
+                `;
+            }
+        }
+        
+        // Stop webcam
+        function stopWebcam() {
+            log('info', 'Stopping webcam...');
+            
+            try {
+                if (webcamIntegration) {
+                    // Call closeWebcam if available
+                    if (webcamIntegration.closeWebcam) {
+                        webcamIntegration.closeWebcam();
+                    }
+                }
+                
+                // Also try to stop any remaining tracks
+                if (currentStream) {
+                    currentStream.getTracks().forEach(track => {
+                        log('info', `Stopping track: ${track.kind}`);
+                        track.stop();
+                    });
+                    currentStream = null;
+                }
+                
+                log('info', 'Webcam stopped successfully');
+                document.getElementById('result').innerHTML = `
+                    <h3>Webcam Stopped</h3>
+                    <p class="info">Webcam has been stopped successfully.</p>
+                `;
+                
+                // Enable start button, disable stop button
+                document.getElementById('test-webcam').disabled = false;
+                document.getElementById('stop-webcam').disabled = true;
+            } catch (error) {
+                log('error', `Error stopping webcam: ${error.message}`);
+                document.getElementById('result').innerHTML = `
+                    <h3>Error Stopping Webcam</h3>
+                    <p class="error"><strong>Error:</strong> ${error.message || 'Failed to stop webcam'}</p>
+                `;
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            log('info', 'Debug page loaded');
+            
+            // Run initial checks
+            checkBrowserSupport();
+            checkPermissions();
+            
+            // Set up event listeners
+            document.getElementById('test-browser-support').addEventListener('click', checkBrowserSupport);
+            document.getElementById('request-permissions').addEventListener('click', requestPermissions);
+            document.getElementById('test-webcam').addEventListener('click', testWebcam);
+            document.getElementById('stop-webcam').addEventListener('click', stopWebcam);
+            document.getElementById('clear-log').addEventListener('click', function() {
+                document.getElementById('log').innerHTML = '';
+            });
+        });
+    </script>
+</body>
+</html>

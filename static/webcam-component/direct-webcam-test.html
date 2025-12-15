@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Webcam Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        button:hover {
+            background-color: #0069d9;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .video-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        video {
+            max-width: 100%;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            min-height: 50px;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Direct Webcam Test</h1>
+        <p>This page tests webcam access directly without using the integration component.</p>
+        
+        <div class="controls">
+            <button id="startBtn">Start Webcam</button>
+            <button id="stopBtn" disabled>Stop Webcam</button>
+            <button id="captureBtn" disabled>Capture Photo</button>
+        </div>
+        
+        <div class="video-container">
+            <video id="video" autoplay playsinline></video>
+        </div>
+        
+        <div id="result">Ready to test webcam access.</div>
+    </div>
+
+    <script>
+        let stream = null;
+        let video = document.getElementById('video');
+        let startBtn = document.getElementById('startBtn');
+        let stopBtn = document.getElementById('stopBtn');
+        let captureBtn = document.getElementById('captureBtn');
+        let result = document.getElementById('result');
+        
+        // Start webcam
+        async function startWebcam() {
+            result.innerHTML = 'Requesting camera access...';
+            
+            try {
+                // Try different constraints for better compatibility
+                const constraintsList = [
+                    { video: { facingMode: 'environment' }, audio: false },
+                    { video: { facingMode: 'user' }, audio: false },
+                    { video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+                    { video: true, audio: false }
+                ];
+                
+                let success = false;
+                let errorMessages = [];
+                
+                for (let i = 0; i < constraintsList.length; i++) {
+                    try {
+                        console.log('Trying constraints:', constraintsList[i]);
+                        stream = await navigator.mediaDevices.getUserMedia(constraintsList[i]);
+                        console.log('Success with constraints:', constraintsList[i]);
+                        success = true;
+                        break;
+                    } catch (error) {
+                        console.warn('Failed with constraints:', constraintsList[i], error);
+                        errorMessages.push(`Attempt ${i+1}: ${error.message}`);
+                    }
+                }
+                
+                if (!success) {
+                    throw new Error('All camera access attempts failed:\n' + errorMessages.join('\n'));
+                }
+                
+                // Set up video stream
+                video.srcObject = stream;
+                video.play();
+                
+                // Enable/disable buttons
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                captureBtn.disabled = false;
+                
+                result.innerHTML = '<span class="success">Webcam started successfully!</span>';
+            } catch (error) {
+                console.error('Error accessing webcam:', error);
+                result.innerHTML = `<span class="error">Error: ${error.message}</span>`;
+                startBtn.disabled = false;
+                stopBtn.disabled = true;
+                captureBtn.disabled = true;
+            }
+        }
+        
+        // Stop webcam
+        function stopWebcam() {
+            if (stream) {
+                stream.getTracks().forEach(track => {
+                    track.stop();
+                });
+                stream = null;
+            }
+            
+            video.srcObject = null;
+            
+            // Enable/disable buttons
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            captureBtn.disabled = true;
+            
+            result.innerHTML = 'Webcam stopped.';
+        }
+        
+        // Capture photo
+        function capturePhoto() {
+            if (!stream) {
+                result.innerHTML = '<span class="error">No active stream to capture from.</span>';
+                return;
+            }
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const imageData = canvas.toDataURL('image/jpeg');
+            
+            // Create a new window/tab to show the captured image
+            const newWindow = window.open('', '_blank');
+            newWindow.document.write(`
+                <html>
+                    <head><title>Captured Photo</title></head>
+                    <body style="margin:0; padding:20px; text-align:center; background:#f0f0f0;">
+                        <h2>Captured Photo</h2>
+                        <img src="${imageData}" style="max-width:100%; border:1px solid #ddd; border-radius:4px;" />
+                        <p><a href="${imageData}" download="webcam-capture.jpg">Download Image</a></p>
+                        <button onclick="window.close()">Close Window</button>
+                    </body>
+                </html>
+            `);
+            
+            result.innerHTML = '<span class="success">Photo captured! Check the new tab/window.</span>';
+        }
+        
+        // Event listeners
+        startBtn.addEventListener('click', startWebcam);
+        stopBtn.addEventListener('click', stopWebcam);
+        captureBtn.addEventListener('click', capturePhoto);
+        
+        // Check for browser support
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                result.innerHTML = '<span class="error">Your browser does not support webcam access. Please try a modern browser.</span>';
+                startBtn.disabled = true;
+            }
+        });
+    </script>
+</body>
+</html>

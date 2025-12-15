@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Webcam Integration Test</title>
+    <link rel="stylesheet" href="webcam.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0069d9;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            min-height: 50px;
+        }
+        #captured-image {
+            max-width: 100%;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Webcam Integration Test</h1>
+        
+        <div class="test-section">
+            <h2>Test Webcam Component</h2>
+            <p>Click the button below to test the webcam component integration:</p>
+            <button id="test-webcam">Test Webcam Integration</button>
+        </div>
+        
+        <div class="test-section">
+            <h2>Results</h2>
+            <div id="result">No test results yet.</div>
+            <img id="captured-image" style="display: none;" alt="Captured from webcam">
+        </div>
+    </div>
+
+    <!-- Load the webcam integration script -->
+    <script src="webcam-integration.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const testButton = document.getElementById('test-webcam');
+            const resultDiv = document.getElementById('result');
+            const capturedImage = document.getElementById('captured-image');
+            
+            testButton.addEventListener('click', function() {
+                resultDiv.innerHTML = 'Initializing webcam integration...';
+                testButton.disabled = true;
+                
+                try {
+                    // Initialize the webcam integration
+                    const webcamIntegration = new WebcamIntegration();
+                    
+                    // Define callbacks
+                    const onCapture = async (imageData) => {
+                        resultDiv.innerHTML = 'Image captured successfully! Sending to backend for detection...';
+                        capturedImage.src = imageData;
+                        capturedImage.style.display = 'block';
+                        
+                        try {
+                            // Send to backend for detection
+                            const result = await webcamIntegration.sendToBackend(imageData);
+                            
+                            if (result.success && result.detection) {
+                                resultDiv.innerHTML = `
+                                    <h3>Detection Successful!</h3>
+                                    <p><strong>Item Detected:</strong> ${result.detection.name}</p>
+                                    <p><strong>Confidence:</strong> ${(result.detection.confidence * 100).toFixed(2)}%</p>
+                                    <p><strong>Message:</strong> ${result.message}</p>
+                                `;
+                            } else {
+                                resultDiv.innerHTML = `
+                                    <h3>Detection Failed</h3>
+                                    <p><strong>Error:</strong> ${result.message || 'No fruits or vegetables detected'}</p>
+                                `;
+                            }
+                        } catch (error) {
+                            console.error('Detection error:', error);
+                            resultDiv.innerHTML = `
+                                <h3>Detection Error</h3>
+                                <p><strong>Error:</strong> ${error.message || 'Failed to analyze image'}</p>
+                            `;
+                        }
+                        
+                        testButton.disabled = false;
+                    };
+                    
+                    const onCancel = () => {
+                        resultDiv.innerHTML = 'Webcam session cancelled by user.';
+                        testButton.disabled = false;
+                    };
+                    
+                    // Initialize the webcam component
+                    webcamIntegration.init(onCapture, onCancel);
+                } catch (error) {
+                    console.error('Initialization error:', error);
+                    resultDiv.innerHTML = `
+                        <h3>Initialization Error</h3>
+                        <p><strong>Error:</strong> ${error.message || 'Failed to initialize webcam integration'}</p>
+                    `;
+                    testButton.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

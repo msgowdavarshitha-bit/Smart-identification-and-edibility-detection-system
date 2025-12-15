@@ -1,0 +1,143 @@
+.webcam-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.webcam-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+}
+
+.webcam-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.webcam-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 4px;
+  color: #6c757d;
+  transition: background-color 0.2s;
+}
+
+.webcam-close-btn:hover {
+  background-color: #e9ecef;
+}
+
+.webcam-feed-container {
+  position: relative;
+  width: 100%;
+  padding-top: 75%; /* 4:3 Aspect Ratio */
+  background: #000;
+}
+
+.webcam-feed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.webcam-preview {
+  width: 100%;
+  padding: 16px;
+  background: #f8f9fa;
+}
+
+.webcam-image {
+  width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #000;
+}
+
+.webcam-controls {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  background: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+}
+
+.webcam-btn {
+  flex: 1;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s;
+  background-color: #007bff;
+  color: white;
+}
+
+.webcam-btn:hover {
+  background-color: #0069d9;
+}
+
+.webcam-btn-outline {
+  background-color: transparent;
+  border: 1px solid #6c757d;
+  color: #6c757d;
+}
+
+.webcam-btn-outline:hover {
+  background-color: #f8f9fa;
+}
+
+.webcam-error {
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.webcam-error p {
+  margin: 0 0 16px 0;
+  color: #dc3545;
+  font-size: 1rem;
+}
+
+@media (max-width: 640px) {
+  .webcam-container {
+    margin: 0;
+    border-radius: 0;
+    height: 100vh;
+  }
+  
+  .webcam-header {
+    padding: 12px;
+  }
+  
+  .webcam-controls {
+    padding: 12px;
+  }
+  
+  .webcam-btn {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+}
