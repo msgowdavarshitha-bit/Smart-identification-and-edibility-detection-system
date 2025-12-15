@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fruit & Vegetable Detector</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%; /* 16:9 Aspect Ratio */
+            overflow: hidden;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background-color: #000;
+        }
+        
+        #video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            background-color: #3498db;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        #stopBtn {
+            background-color: #e74c3c;
+        }
+        
+        #stopBtn:hover {
+            background-color: #c0392b;
+        }
+        
+        #detectBtn {
+            background-color: #27ae60;
+        }
+        
+        #detectBtn:hover {
+            background-color: #229954;
+        }
+        
+        .results {
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .result-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .result-value {
+            color: #7f8c8d;
+        }
+        
+        .confidence-bar {
+            height: 10px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .confidence-fill {
+            height: 100%;
+            background-color: #27ae60;
+            border-radius: 5px;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        
+        .status.success {
+            background-color: #d5f5e3;
+            color: #27ae60;
+        }
+        
+        .status.error {
+            background-color: #fadbd8;
+            color: #e74c3c;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>🍎 Fruit & Vegetable Detector 🥕</h1>
+    
+    <div class="container">
+        <div class="video-container">
+            <video id="video" autoplay playsinline></video>
+        </div>
+        
+        <div id="status" class="status" style="display: none;"></div>
+        
+        <div class="controls">
+            <button id="startBtn">Start Camera</button>
+            <button id="stopBtn" disabled>Stop Camera</button>
+            <button id="detectBtn" disabled>Detect Produce</button>
+        </div>
+        
+        <img id="previewImage" class="preview-image" alt="Captured frame">
+        
+        <div id="results" class="results" style="display: none;">
+            <h2>Detection Results</h2>
+            <div class="result-item">
+                <span class="result-label">Produce Name:</span>
+                <span id="produceName" class="result-value"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Type:</span>
+                <span id="produceType" class="result-value"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Ripeness:</span>
+                <span id="ripeness" class="result-value"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Confidence:</span>
+                <span id="confidence" class="result-value"></span>
+                <div class="confidence-bar">
+                    <div id="confidenceBar" class="confidence-fill"></div>
+                </div>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Timestamp:</span>
+                <span id="timestamp" class="result-value"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include the webcam detector script -->
+    <script src="webcam-detector.js"></script>
+    
+    <script>
+        // Initialize the webcam detector
+        const detector = new WebcamDetector();
+        
+        // DOM elements
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const detectBtn = document.getElementById('detectBtn');
+        const statusDiv = document.getElementById('status');
+        const resultsDiv = document.getElementById('results');
+        const previewImage = document.getElementById('previewImage');
+        
+        // Result elements
+        const produceNameEl = document.getElementById('produceName');
+        const produceTypeEl = document.getElementById('produceType');
+        const ripenessEl = document.getElementById('ripeness');
+        const confidenceEl = document.getElementById('confidence');
+        const confidenceBarEl = document.getElementById('confidenceBar');
+        const timestampEl = document.getElementById('timestamp');
+        
+        // Initialize the detector
+        detector.init({
+            videoElementId: 'video',
+            onDetection: (results, imageData) => {
+                // Display the captured image
+                previewImage.src = imageData;
+                previewImage.style.display = 'block';
+                
+                // Update results display
+                produceNameEl.textContent = results.produce_name;
+                produceTypeEl.textContent = results.produce_type.charAt(0).toUpperCase() + results.produce_type.slice(1);
+                ripenessEl.textContent = results.ripeness;
+                confidenceEl.textContent = `${(results.confidence * 100).toFixed(1)}%`;
+                confidenceBarEl.style.width = `${results.confidence * 100}%`;
+                timestampEl.textContent = new Date(results.timestamp).toLocaleString();
+                
+                // Show results
+                resultsDiv.style.display = 'block';
+                
+                // Update status
+                showStatus(`Detected: ${results.produce_name} (${results.produce_type})`, 'success');
+            }
+        });
+        
+        // Event listeners
+        startBtn.addEventListener('click', async () => {
+            showStatus('Accessing camera...', 'info');
+            const success = await detector.startCamera();
+            
+            if (success) {
+                showStatus('Camera started successfully!', 'success');
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                detectBtn.disabled = false;
+            } else {
+                showStatus('Failed to access camera. Please check permissions.', 'error');
+            }
+        });
+        
+        stopBtn.addEventListener('click', () => {
+            detector.stopCamera();
+            showStatus('Camera stopped', 'info');
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            detectBtn.disabled = true;
+            resultsDiv.style.display = 'none';
+            previewImage.style.display = 'none';
+        });
+        
+        detectBtn.addEventListener('click', async () => {
+            showStatus('Detecting produce...', 'info');
+            try {
+                const results = await detector.detect();
+                if (!results) {
+                    showStatus('Detection failed. Please try again.', 'error');
+                }
+            } catch (error) {
+                showStatus(`Detection error: ${error.message}`, 'error');
+            }
+        });
+        
+        // Helper function to show status messages
+        function showStatus(message, type) {
+            statusDiv.textContent = message;
+            statusDiv.className = 'status ' + type;
+            statusDiv.style.display = 'block';
+            
+            // Hide status after 5 seconds for info messages
+            if (type === 'info' || type === 'success') {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
