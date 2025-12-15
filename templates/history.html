@@ -1,0 +1,634 @@
+{% extends "layout.html" %}
+
+{% block title %}Detection History - Smart Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-3">
+                <i class="fas fa-history me-2"></i>Detection History
+            </h2>
+            <p class="text-muted">View and manage your past detections with detailed analysis results.</p>
+        </div>
+    </div>
+
+    <!-- Filters and Search -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label for="searchInput" class="form-label">Search Items</label>
+                            <input type="text" class="form-control" id="searchInput" placeholder="Search by name...">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="ripenessFilter" class="form-label">Ripeness</label>
+                            <select class="form-select" id="ripenessFilter">
+                                <option value="">All</option>
+                                <option value="unripe">Unripe</option>
+                                <option value="moderately ripe">Moderately Ripe</option>
+                                <option value="ripe">Ripe</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="qualityFilter" class="form-label">Quality</label>
+                            <select class="form-select" id="qualityFilter">
+                                <option value="">All</option>
+                                <option value="excellent">Excellent</option>
+                                <option value="good">Good</option>
+                                <option value="fair">Fair</option>
+                                <option value="poor">Poor</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">&nbsp;</label>
+                            <button class="btn btn-primary w-100" id="clearFilters">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">Quick Stats</h5>
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="text-primary">
+                                <h4 id="totalHistoryItems">0</h4>
+                                <small>Total Items</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="text-success">
+                                <h4 id="avgHistoryConfidence">0%</h4>
+                                <small>Avg Confidence</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-table me-2"></i>Detection Records
+                    </h5>
+                    <div>
+                        <button class="btn btn-outline-success btn-sm me-2" id="refreshHistory" title="Refresh History">
+                            <i class="fas fa-sync-alt me-1"></i>Refresh
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm me-2" id="exportData">
+                            <i class="fas fa-download me-1"></i>Export
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" id="clearHistory">
+                            <i class="fas fa-trash me-1"></i>Clear All
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="historyTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Item Name</th>
+                                    <th>Confidence</th>
+                                    <th>Ripeness</th>
+                                    <th>Quality</th>
+                                    <th>Edibility Score</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <tr>
+                                    <td colspan="8" class="text-center py-4">
+                                        <div class="text-muted">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Loading history...
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <nav aria-label="History pagination" class="mt-3">
+                        <ul class="pagination justify-content-center" id="pagination">
+                            <!-- Pagination will be generated here -->
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-info-circle me-2"></i>Detection Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+                <!-- Details will be populated here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="reanalyzeItem">
+                    <i class="fas fa-redo me-1"></i>Re-analyze
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let currentHistory = [];
+    let filteredHistory = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    let autoRefreshInterval = null;
+    let isRefreshing = false;
+    let lastHistoryCount = 0;
+
+    // Load history on page load
+    loadHistory();
+
+    // Auto-refresh every 5 seconds when page is visible
+    function startAutoRefresh() {
+        if (autoRefreshInterval) return;
+        autoRefreshInterval = setInterval(() => {
+            // Only refresh if page is visible
+            if (!document.hidden && !isRefreshing) {
+                refreshHistory(true); // silent refresh
+            }
+        }, 5000); // Refresh every 5 seconds
+    }
+
+    function stopAutoRefresh() {
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+            autoRefreshInterval = null;
+        }
+    }
+
+    // Start auto-refresh when page is visible
+    if (!document.hidden) {
+        startAutoRefresh();
+    }
+
+    // Handle page visibility changes
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            stopAutoRefresh();
+        } else {
+            // Refresh immediately when page becomes visible
+            refreshHistory(true);
+            startAutoRefresh();
+        }
+    });
+
+    // Also refresh when window gains focus (e.g., switching tabs)
+    window.addEventListener('focus', function() {
+        if (!document.hidden) {
+            refreshHistory(true);
+        }
+    });
+
+    // Search and filter functionality
+    document.getElementById('searchInput').addEventListener('input', filterHistory);
+    document.getElementById('ripenessFilter').addEventListener('change', filterHistory);
+    document.getElementById('qualityFilter').addEventListener('change', filterHistory);
+    document.getElementById('clearFilters').addEventListener('click', clearFilters);
+
+    // Export and clear functionality
+    document.getElementById('exportData').addEventListener('click', exportHistory);
+    document.getElementById('clearHistory').addEventListener('click', clearAllHistory);
+    document.getElementById('refreshHistory').addEventListener('click', function() {
+        refreshHistory(false); // manual refresh with animation
+    });
+
+    function loadHistory() {
+        return refreshHistory(false);
+    }
+
+    function refreshHistory(silent = false) {
+        if (isRefreshing) return Promise.resolve();
+        isRefreshing = true;
+        
+        const refreshBtn = document.getElementById('refreshHistory');
+        if (!silent && refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Refreshing...';
+        }
+
+        return fetch('/api/history')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const previousCount = currentHistory.length;
+                currentHistory = data.history;
+                filteredHistory = [...currentHistory];
+                
+                // Check if new items were added
+                if (currentHistory.length > previousCount && !silent) {
+                    showNewItemsNotification(currentHistory.length - previousCount);
+                }
+                
+                // Update display
+                updateStatistics();
+                displayHistory();
+                
+                // Reset refresh button
+                if (!silent && refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt me-1"></i>Refresh';
+                }
+            } else {
+                showError('Failed to load history');
+                if (!silent && refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt me-1"></i>Refresh';
+                }
+            }
+            isRefreshing = false;
+        })
+        .catch(error => {
+            console.error('Error loading history:', error);
+            showError('Error loading history');
+            if (!silent && refreshBtn) {
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '<i class="fas fa-sync-alt me-1"></i>Refresh';
+            }
+            isRefreshing = false;
+        });
+    }
+
+    function showNewItemsNotification(count) {
+        // Create or update notification
+        let notification = document.getElementById('newItemsNotification');
+        if (!notification) {
+            notification = document.createElement('div');
+            notification.id = 'newItemsNotification';
+            notification.className = 'alert alert-success alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3';
+            notification.style.zIndex = '9999';
+            notification.innerHTML = `
+                <i class="fas fa-check-circle me-2"></i>
+                <span id="notificationText"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(notification);
+        }
+        
+        const text = notification.querySelector('#notificationText');
+        text.textContent = `${count} new detection${count > 1 ? 's' : ''} added!`;
+        
+        // Auto-dismiss after 3 seconds
+        setTimeout(() => {
+            if (notification && notification.parentNode) {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 150);
+            }
+        }, 3000);
+    }
+
+    function filterHistory() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const ripenessFilter = document.getElementById('ripenessFilter').value;
+        const qualityFilter = document.getElementById('qualityFilter').value;
+
+        filteredHistory = currentHistory.filter(item => {
+            const matchesSearch = item.name.toLowerCase().includes(searchTerm);
+            const rText = (item.ripeness && (item.ripeness.ripeness || item.ripeness.level) || 'Unknown').toString().toLowerCase();
+            const matchesRipeness = !ripenessFilter || rText === ripenessFilter;
+            const qText = (item.quality && (item.quality.quality)) ? item.quality.quality.toString().toLowerCase() : 'unknown';
+            const matchesQuality = !qualityFilter || qText === qualityFilter;
+            
+            return matchesSearch && matchesRipeness && matchesQuality;
+        });
+
+        currentPage = 1;
+        displayHistory();
+        updateStatistics();
+    }
+
+    function clearFilters() {
+        document.getElementById('searchInput').value = '';
+        document.getElementById('ripenessFilter').value = '';
+        document.getElementById('qualityFilter').value = '';
+        filteredHistory = [...currentHistory];
+        currentPage = 1;
+        displayHistory();
+        updateStatistics();
+    }
+
+    function displayHistory() {
+        const tableBody = document.getElementById('historyTableBody');
+        const startIndex = (currentPage - 1) * itemsPerPage;
+        const endIndex = startIndex + itemsPerPage;
+        const pageItems = filteredHistory.slice(startIndex, endIndex);
+
+        if (pageItems.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="text-center py-4">
+                        <div class="text-muted">
+                            <i class="fas fa-inbox me-2"></i>
+                            No detections found
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tableBody.innerHTML = pageItems.map(item => {
+            const ripenessRaw = (item.ripeness && (item.ripeness.ripeness || item.ripeness.level)) || 'Unknown';
+            const ripenessText = ripenessRaw.charAt(0).toUpperCase() + ripenessRaw.slice(1);
+            const ripenessClass = ripenessRaw.toString().toLowerCase().replace(' ', '-');
+            const qualityRaw = (item.quality && item.quality.quality) || 'Unknown';
+            const qualityText = qualityRaw.charAt(0).toUpperCase() + qualityRaw.slice(1);
+            const qualityClass = qualityRaw.toString().toLowerCase().replace(' ', '-');
+            return `
+            <tr>
+                <td>
+                    <img src="/uploads/${item.image_filename || item.image_path.split('/').pop()}" 
+                         alt="${item.name}" 
+                         class="img-thumbnail" 
+                         style="width: 50px; height: 50px; object-fit: cover;"
+                         onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCA1MCA1MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjUwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0xNSAxNUgzNVYzNUgxNVYxNVoiIHN0cm9rZT0iI0NDQyIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0xNSAxNUwzNSAzNSIgc3Ryb2tlPSIjQ0NDIiBzdHJva2Utd2lkdGg9IjIiLz4KPHBhdGggZD0iTTM1IDE1TDE1IDM1IiBzdHJva2U9IiNDQ0MiIHN0cm9rZS13aWR0aD0iMiIvPgo8L3N2Zz4K'">
+                </td>
+                <td>
+                    <strong>${item.name}</strong>
+                </td>
+                <td>
+                    <span class="badge bg-success">${(item.confidence * 100).toFixed(1)}%</span>
+                </td>
+                <td>
+                    <span class="ripeness-indicator ripeness-${ripenessClass}">${ripenessText}</span>
+                </td>
+                <td>
+                    <span class="quality-indicator quality-${qualityClass}">${qualityText}</span>
+                </td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: ${(item.edibility_score || 0) * 100}%"
+                             aria-valuenow="${(item.edibility_score || 0) * 100}" 
+                             aria-valuemin="0" aria-valuemax="100">
+                            ${((item.edibility_score || 0) * 100).toFixed(0)}%
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <small>${new Date(item.timestamp).toLocaleString()}</small>
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-outline-primary" onclick="showDetails('${item.name}')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteItem('${item.name}', '${item.timestamp}')">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `}).join('');
+
+        updatePagination();
+    }
+
+    function updatePagination() {
+        const totalPages = Math.ceil(filteredHistory.length / itemsPerPage);
+        const pagination = document.getElementById('pagination');
+        
+        if (totalPages <= 1) {
+            pagination.innerHTML = '';
+            return;
+        }
+
+        let paginationHTML = '';
+        
+        // Previous button
+        paginationHTML += `
+            <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${currentPage - 1})">Previous</a>
+            </li>
+        `;
+
+        // Page numbers
+        for (let i = 1; i <= totalPages; i++) {
+            if (i === 1 || i === totalPages || (i >= currentPage - 2 && i <= currentPage + 2)) {
+                paginationHTML += `
+                    <li class="page-item ${i === currentPage ? 'active' : ''}">
+                        <a class="page-link" href="#" onclick="changePage(${i})">${i}</a>
+                    </li>
+                `;
+            } else if (i === currentPage - 3 || i === currentPage + 3) {
+                paginationHTML += '<li class="page-item disabled"><span class="page-link">...</span></li>';
+            }
+        }
+
+        // Next button
+        paginationHTML += `
+            <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" onclick="changePage(${currentPage + 1})">Next</a>
+            </li>
+        `;
+
+        pagination.innerHTML = paginationHTML;
+    }
+
+    function updateStatistics() {
+        document.getElementById('totalHistoryItems').textContent = filteredHistory.length;
+        
+        if (filteredHistory.length > 0) {
+            const avgConfidence = filteredHistory.reduce((sum, item) => sum + item.confidence, 0) / filteredHistory.length;
+            document.getElementById('avgHistoryConfidence').textContent = `${(avgConfidence * 100).toFixed(0)}%`;
+        } else {
+            document.getElementById('avgHistoryConfidence').textContent = '0%';
+        }
+    }
+
+    function exportHistory() {
+        const csvContent = [
+            ['Name', 'Confidence', 'Ripeness', 'Quality', 'Edibility Score', 'Timestamp'],
+            ...filteredHistory.map(item => [
+                item.name,
+                `${(item.confidence * 100).toFixed(1)}%`,
+                item.ripeness ? item.ripeness.ripeness : 'Unknown',
+                item.quality ? item.quality.quality : 'Unknown',
+                `${((item.edibility_score || 0) * 100).toFixed(0)}%`,
+                new Date(item.timestamp).toLocaleString()
+            ])
+        ].map(row => row.join(',')).join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `detection_history_${new Date().toISOString().split('T')[0]}.csv`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+
+    function clearAllHistory() {
+        if (confirm('Are you sure you want to clear all detection history? This action cannot be undone.')) {
+            fetch('/api/history/clear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadHistory();
+                    showNotification('History cleared successfully!', 'success');
+                } else {
+                    showError('Failed to clear history');
+                }
+            })
+            .catch(error => {
+                console.error('Error clearing history:', error);
+                showError('Error clearing history');
+            });
+        }
+    }
+
+    // Global functions for onclick handlers
+    window.changePage = function(page) {
+        currentPage = page;
+        displayHistory();
+    };
+
+    window.showDetails = function(itemName) {
+        const item = currentHistory.find(h => h.name === itemName);
+        if (item) {
+            const rRaw = (item.ripeness && (item.ripeness.ripeness || item.ripeness.level)) || 'Unknown';
+            const rText = rRaw.charAt(0).toUpperCase() + rRaw.slice(1);
+            const rClass = rRaw.toString().toLowerCase().replace(' ', '-');
+            const qRaw = (item.quality && item.quality.quality) || 'Unknown';
+            const qText = qRaw.charAt(0).toUpperCase() + qRaw.slice(1);
+            const qClass = qRaw.toString().toLowerCase().replace(' ', '-');
+            const modalBody = document.getElementById('detailModalBody');
+            modalBody.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <img src="/uploads/${item.image_filename || item.image_path.split('/').pop()}" 
+                             alt="${item.name}" 
+                             class="img-fluid rounded"
+                             onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDQwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjRjVGNUY1Ii8+CjxwYXRoIGQ9Ik0xNTAgMTAwSDI1MFYyMDBIMTUwVjEwMFoiIHN0cm9rZT0iI0NDQyIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0xNTAgMTAwTDI1MCAyMDAiIHN0cm9rZT0iI0NDQyIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik0yNTAgMTAwTDE1MCAyMDAiIHN0cm9rZT0iI0NDQyIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjwvc3ZnPgo='">
+                    </div>
+                    <div class="col-md-6">
+                        <h5>${item.name}</h5>
+                        <div class="mb-3">
+                            <strong>Confidence:</strong> ${(item.confidence * 100).toFixed(1)}%
+                        </div>
+                        <div class="mb-3">
+                            <strong>Ripeness:</strong> 
+                            <span class="ripeness-indicator ripeness-${rClass}">${rText}</span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Quality:</strong> 
+                            <span class="quality-indicator quality-${qClass}">${qText}</span>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Edibility Score:</strong> ${((item.edibility_score || 0) * 100).toFixed(0)}%
+                        </div>
+                        <div class="mb-3">
+                            <strong>Timestamp:</strong> ${new Date(item.timestamp).toLocaleString()}
+                        </div>
+                        ${item.cooking_advice ? `<div class="mb-3"><strong>Cooking Advice:</strong> ${item.cooking_advice}</div>` : ''}
+                    </div>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('detailModal'));
+            modal.show();
+        }
+    };
+
+    window.deleteItem = function(itemName, timestamp) {
+        if (confirm(`Are you sure you want to delete the detection of ${itemName}?`)) {
+            fetch('/api/history/delete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: itemName,
+                    timestamp: timestamp
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadHistory();
+                    showNotification('Item deleted successfully!', 'success');
+                } else {
+                    showError('Failed to delete item');
+                }
+            })
+            .catch(error => {
+                console.error('Error deleting item:', error);
+                showError('Error deleting item');
+            });
+        }
+    };
+
+    function showError(message) {
+        showNotification(message, 'error');
+    }
+
+    function showNotification(message, type) {
+        // Create or update notification
+        let notification = document.getElementById('notification');
+        if (!notification) {
+            notification = document.createElement('div');
+            notification.id = 'notification';
+            notification.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+            notification.style.zIndex = '9999';
+            notification.style.minWidth = '300px';
+            notification.innerHTML = `
+                <i class="fas ${type === 'error' ? 'fa-exclamation-triangle' : 'fa-check-circle'} me-2"></i>
+                <span id="notificationText"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(notification);
+        }
+        
+        const text = notification.querySelector('#notificationText');
+        text.textContent = message;
+        
+        // Auto-dismiss after 3 seconds
+        setTimeout(() => {
+            if (notification && notification.parentNode) {
+                notification.classList.remove('show');
+                setTimeout(() => notification.remove(), 150);
+            }
+        }, 3000);
+    }
+});
+</script>
+{% endblock %}
+

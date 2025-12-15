@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="copyright" content="MACode ID, https://macodeid.com/">
+  <title>Health Care Advisor</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='health_predictor/maicons.css')}}" rel="stylesheet" />
+  <link href="{{ url_for('static', filename='health_predictor/animate.css')}}" rel="stylesheet" />
+  
+  <style>
+    :root {
+      --primary-color: #3aa876;
+      --secondary-color: #2e8bc0;
+      --accent-color: #ffb25b;
+      --danger-color: #f06260;
+      --warning-color: #ffc65c;
+      --info-color: #4f9df0;
+      --success-color: #2bbb86;
+      --dark-color: #1f2d3d;
+      --light-color: #f4faf6;
+      --surface-color: rgba(255, 255, 255, 0.96);
+      --surface-muted: rgba(255, 255, 255, 0.9);
+      --shadow-soft: 0 24px 48px rgba(23, 51, 38, 0.14);
+      --shadow-hover: 0 32px 64px rgba(23, 51, 38, 0.18);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+    
+    body {
+      font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.65;
+      background-color: var(--light-color);
+      color: var(--dark-color);
+      -webkit-font-smoothing: antialiased;
+      background: radial-gradient(circle at 15% 15%, rgba(62, 175, 120, 0.18), transparent 55%),
+                  radial-gradient(circle at 85% 20%, rgba(46, 139, 213, 0.15), transparent 60%),
+                  radial-gradient(circle at 50% 80%, rgba(255, 178, 91, 0.15), transparent 55%);
+      overflow-x: hidden;
+    }
+    
+    .background-gradient {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #f4fff9 0%, #eef6ff 50%, #fdf4ff 100%);
+      z-index: -3;
+    }
+    
+    .background-pattern {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: radial-gradient(rgba(58, 168, 118, 0.12) 1px, transparent 1px);
+      background-size: 42px 42px;
+      opacity: 0.65;
+    }
+    
+    .page-wrapper {
+      padding: 160px 32px 96px;
+      display: flex;
+      justify-content: center;
+    }
+    
+    .main-surface {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--surface-muted);
+      border-radius: var(--radius-lg);
+      padding: 56px 60px;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(58, 168, 118, 0.08);
+    }
+    
+    /* Navigation */
+    .app-navbar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      padding: 0.85rem 1.8rem;
+      width: min(calc(100% - 48px), 1180px);
+      border: 1px solid rgba(58, 168, 118, 0.08);
+      transition: box-shadow 0.3s ease, transform 0.3s ease;
+      top: 22px;
+      z-index: 1100;
+    }
+    
+    .app-navbar:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translate(-50%, -2px);
+    }
+    
+    .app-navbar .navbar-brand {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--dark-color);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    
+    .brand-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(58, 168, 118, 0.2), rgba(46, 139, 192, 0.25));
+      color: var(--primary-color);
+      font-size: 1rem;
+    }
+    
+    .brand-title {
+      font-weight: 600;
+      color: var(--dark-color);
+      letter-spacing: 0.02em;
+    }
+    
+    .app-navbar .navbar-toggler {
+      border: none;
+      box-shadow: none;
+    }
+    
+    .app-navbar .navbar-toggler-icon {
+      filter: invert(49%) sepia(35%) saturate(493%) hue-rotate(94deg) brightness(90%) contrast(90%);
+    }
+    
+    .app-navbar .navbar-nav {
+      gap: 0.25rem;
+    }
+    
+    .app-navbar .nav-link {
+      font-weight: 500;
+      color: rgba(22, 38, 32, 0.7);
+      border-radius: 999px;
+      padding: 0.55rem 1.1rem;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    
+    .app-navbar .nav-link:hover,
+    .app-navbar .nav-link:focus {
+      color: var(--primary-color);
+      background: rgba(58, 168, 118, 0.12);
+      box-shadow: inset 0 0 0 1px rgba(58, 168, 118, 0.15);
+    }
+    
+    .app-navbar .nav-link.active {
+      color: var(--primary-color);
+      background: rgba(58, 168, 118, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(58, 168, 118, 0.22);
+    }
+    
+    .hero-section {
+      position: relative;
+      overflow: hidden;
+      padding: 3.75rem 3rem;
+      margin-bottom: 3.5rem;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(58, 168, 118, 0.16), rgba(46, 139, 192, 0.16));
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+    }
+    
+    .hero-section::before,
+    .hero-section::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(0);
+      opacity: 0.3;
+      z-index: -1;
+    }
+    
+    .hero-section::before {
+      width: 320px;
+      height: 320px;
+      background: radial-gradient(circle at center, rgba(58, 168, 118, 0.35), transparent 70%);
+      top: -90px;
+      right: -70px;
+    }
+    
+    .hero-section::after {
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle at center, rgba(46, 139, 192, 0.28), transparent 70%);
+      bottom: -100px;
+      left: -60px;
+    }
+    
+    .hero-section h1 {
+      font-size: 2.75rem;
+      font-weight: 700;
+      color: var(--dark-color);
+      margin-bottom: 1.25rem;
+    }
+    
+    .hero-section p {
+      color: rgba(31, 45, 61, 0.75);
+      font-size: 1.1rem;
+      max-width: 720px;
+      margin: 0 auto 2rem;
+    }
+    
+    .form-container {
+      background: var(--surface-color);
+      border-radius: var(--radius-md);
+      box-shadow: 0 18px 36px rgba(23, 51, 38, 0.12);
+      padding: 40px;
+      margin: 0 auto 60px;
+      border: 1px solid rgba(58, 168, 118, 0.08);
+      max-width: 1200px;
+      transition: all 0.3s ease;
+    }
+    
+    .form-container:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+    }
+    
+    .form-card {
+      background: var(--surface-color);
+      border-radius: var(--radius-md);
+      box-shadow: 0 18px 36px rgba(23, 51, 38, 0.12);
+      padding: 30px;
+      height: 100%;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(58, 168, 118, 0.08);
+    }
+    
+    .form-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-hover);
+    }
+    
+    .form-card-header {
+      background: linear-gradient(135deg, var(--primary-color), #2d9368);
+      color: white;
+      padding: 20px;
+      border-radius: 12px 12px 0 0;
+      margin: -30px -30px 25px -30px;
+      text-align: center;
+    }
+    
+    .form-title {
+      position: relative;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--dark-color);
+    }
+    
+    .form-title:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(135deg, var(--primary-color), #2d9368);
+      border-radius: 2px;
+    }
+    
+    .form-group {
+      margin-bottom: 25px;
+      position: relative;
+    }
+    
+    .form-control, .custom-select {
+      border-radius: 12px;
+      padding: 15px 20px 15px 55px;
+      border: 2px solid #eef2f7;
+      transition: all 0.3s ease;
+      height: auto;
+      background: #f8fafc;
+      font-size: 1rem;
+      box-shadow: none;
+    }
+    
+    .form-control:focus, .custom-select:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 0.2rem rgba(58, 168, 118, 0.15);
+      background: #fff;
+    }
+    
+    .input-group-icon {
+      position: relative;
+    }
+    
+    .input-group-icon .form-control {
+      padding-left: 55px;
+    }
+    
+    .input-group-icon .icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary-color);
+      font-size: 1.4rem;
+      z-index: 2;
+      width: 24px;
+      text-align: center;
+    }
+    
+    .btn-predict {
+      background: linear-gradient(135deg, var(--primary-color), #2d9368);
+      border: none;
+      padding: 16px 45px;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.4s ease;
+      color: white;
+      box-shadow: 0 10px 25px rgba(58, 168, 118, 0.3);
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .btn-predict:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(58, 168, 118, 0.4);
+      color: white;
+    }
+    
+    .btn-predict .icon {
+      margin-right: 10px;
+      font-size: 1.3rem;
+    }
+    
+    .error-message {
+      color: var(--danger-color);
+      font-size: 0.9rem;
+      margin-top: 8px;
+      display: block;
+      font-weight: 500;
+    }
+    
+    .section-title {
+      position: relative;
+      padding-bottom: 20px;
+      margin-bottom: 40px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--dark-color);
+    }
+    
+    .section-title:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(135deg, var(--primary-color), #2d9368);
+      border-radius: 2px;
+    }
+    
+    .info-box {
+      background: linear-gradient(135deg, rgba(58, 168, 118, 0.1), rgba(46, 139, 192, 0.1));
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 30px;
+      border: 1px solid rgba(58, 168, 118, 0.2);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+    
+    .info-box:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(58, 168, 118, 0.15);
+    }
+    
+    .info-box .icon {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: 15px;
+    }
+    
+    .info-box h5 {
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+    
+    .health-tip {
+      background: linear-gradient(135deg, rgba(58, 168, 118, 0.1) 0%, rgba(46, 139, 192, 0.1) 100%);
+      border-radius: var(--radius-md);
+      padding: 25px;
+      margin-top: 30px;
+      border: 1px solid rgba(58, 168, 118, 0.2);
+      transition: all 0.3s ease;
+    }
+    
+    .health-tip:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(58, 168, 118, 0.15);
+    }
+    
+    .health-tip .icon {
+      font-size: 2.5rem;
+      color: var(--primary-color);
+      margin-bottom: 15px;
+    }
+    
+    .health-tip h4 {
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+    
+    .app-footer {
+      background: var(--dark-color);
+      color: white;
+      padding: 4rem 0 2rem;
+      margin-top: 3rem;
+      border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    }
+    
+    .app-footer h5 {
+      color: white;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .app-footer ul {
+      list-style: none;
+      padding: 0;
+    }
+    
+    .app-footer ul li {
+      margin-bottom: 0.5rem;
+    }
+    
+    .app-footer a {
+      color: rgba(255,255,255,0.8);
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    
+    .app-footer a:hover {
+      color: white;
+      text-decoration: none;
+    }
+    
+    #copyright {
+      text-align: center;
+      padding-top: 2rem;
+      margin-top: 2rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    
+    @media (max-width: 992px) {
+      .app-navbar {
+        border-radius: 0;
+        top: 0;
+        left: 0;
+        transform: none;
+        width: 100%;
+        padding: 0.75rem 1.25rem;
+        box-shadow: 0 6px 25px rgba(23, 51, 38, 0.14);
+      }
+      
+      .app-navbar .navbar-nav {
+        margin-top: 1rem;
+        gap: 0.5rem;
+      }
+      
+      .app-navbar .nav-link {
+        padding: 0.65rem 1rem;
+        border-radius: var(--radius-sm);
+      }
+      
+      .page-wrapper {
+        padding: 140px 20px 72px;
+      }
+      
+      .main-surface {
+        padding: 40px 32px;
+        border-radius: 20px;
+      }
+      
+      .hero-section {
+        padding: 2rem 1.5rem;
+      }
+      
+      .hero-section h1 {
+        font-size: 2.2rem;
+      }
+      
+      .form-container {
+        padding: 30px 20px;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .page-wrapper {
+        padding: 120px 16px 64px;
+      }
+      
+      .main-surface {
+        padding: 32px 24px;
+        border-radius: 18px;
+      }
+      
+      .form-card {
+        margin-bottom: 20px;
+      }
+      
+      .form-card-header {
+        margin: -30px -20px 20px -20px;
+      }
+    }
+    
+    @media (max-width: 576px) {
+      .brand-title {
+        font-size: 0.95rem;
+      }
+      
+      .hero-section h1 {
+        font-size: 1.8rem;
+      }
+      
+      .hero-section p {
+        font-size: 1rem;
+      }
+      
+      .form-control, .custom-select {
+        padding: 12px 15px 12px 45px;
+      }
+      
+      .input-group-icon .icon {
+        left: 15px;
+        font-size: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<script>
+  // Validate name - characters only and minimum 3 characters
+  function validateName(input) {
+    const name = input.value;
+    const errorMessage = document.getElementById('name-error-message');
+    
+    // Check if name contains only letters and spaces, and is at least 3 characters
+    const nameRegex = /^[a-zA-Z\s]+$/;
+    if (name.length < 3) {
+      errorMessage.textContent = 'Name must be at least 3 characters long.';
+    } else if (!nameRegex.test(name)) {
+      errorMessage.textContent = 'Name should contain only letters and spaces.';
+    } else {
+      errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate age - between 15 and 100
+  function validateAge(input) {
+    const age = input.value;
+    const errorMessage = document.getElementById('age-error-message');
+
+    if (age !== '' && (age < 15 || age > 100)) {
+        errorMessage.textContent = 'Age must be between 15 and 100.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate weight - positive integer only
+  function validateWeight(input) {
+    const weight = input.value;
+    const errorMessage = document.getElementById('weight-error-message');
+
+    // Check if weight is a positive integer
+    if (weight !== '' && (weight <= 0 || !Number.isInteger(Number(weight)))) {
+        errorMessage.textContent = 'Weight must be a positive integer.';
+    } else if (weight > 300) {
+        errorMessage.textContent = 'Weight must be less than 300 kg.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate blood pressure - between 50 and 500
+  function validateBP(input) {
+    const bp = input.value;
+    const errorMessage = document.getElementById('bp-error-message');
+
+    if (bp !== '' && (bp < 50 || bp > 500)) {
+        errorMessage.textContent = 'Blood Pressure must be between 50 and 500.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate hemoglobin - between 3 and 18
+  function validateHemoglobin(input) {
+    const hemoglobin = parseFloat(input.value);
+    const errorMessage = document.getElementById('hemoglobin-error-message');
+
+    if (hemoglobin !== '' && (hemoglobin < 3 || hemoglobin > 18)) {
+        errorMessage.textContent = 'Hemoglobin must be between 3 and 18 g/dL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate sugar - between 0 and 350
+  function validateSugar(input) {
+    const sugar = parseFloat(input.value);
+    const errorMessage = document.getElementById('sugar-error-message');
+
+    if (sugar !== '' && (sugar < 0 || sugar > 350)) {
+        errorMessage.textContent = 'Sugar must be between 0 and 350 mg/dL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate platelets - between 50000 and 500000
+  function validatePlatelets(input) {
+    const platelets = parseFloat(input.value);
+    const errorMessage = document.getElementById('platelets-error-message');
+
+    if (platelets !== '' && (platelets < 50000 || platelets > 500000)) {
+        errorMessage.textContent = 'Platelets must be between 50,000 and 500,000 per μL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate white blood cells - between 2000 and 20000
+  function validateWBC(input) {
+    const wbc = parseFloat(input.value);
+    const errorMessage = document.getElementById('wbc-error-message');
+
+    if (wbc !== '' && (wbc < 2000 || wbc > 20000)) {
+        errorMessage.textContent = 'White Blood Cells must be between 2,000 and 20,000 per μL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate red blood cells - between 3 and 7
+  function validateRBC(input) {
+    const rbc = parseFloat(input.value);
+    const errorMessage = document.getElementById('rbc-error-message');
+
+    if (rbc !== '' && (rbc < 3 || rbc > 7)) {
+        errorMessage.textContent = 'Red Blood Cells must be between 3 and 7 million per μL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate hemocratic - between 20 and 60
+  function validateHemocratic(input) {
+    const hemocratic = parseFloat(input.value);
+    const errorMessage = document.getElementById('hemocratic-error-message');
+
+    if (hemocratic !== '' && (hemocratic < 20 || hemocratic > 60)) {
+        errorMessage.textContent = 'Hemocratic must be between 20 and 60.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate cholesterol - between 100 and 400
+  function validateCholesterol(input) {
+    const cholesterol = parseFloat(input.value);
+    const errorMessage = document.getElementById('cholesterol-error-message');
+
+    if (cholesterol !== '' && (cholesterol < 100 || cholesterol > 400)) {
+        errorMessage.textContent = 'Cholesterol must be between 100 and 400 mg/dL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate LDL - between 50 and 200
+  function validateLDL(input) {
+    const ldl = parseFloat(input.value);
+    const errorMessage = document.getElementById('ldl-error-message');
+
+    if (ldl !== '' && (ldl < 50 || ldl > 200)) {
+        errorMessage.textContent = 'LDL must be between 50 and 200 mg/dL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate HDL - between 20 and 100
+  function validateHDL(input) {
+    const hdl = parseFloat(input.value);
+    const errorMessage = document.getElementById('hdl-error-message');
+
+    if (hdl !== '' && (hdl < 20 || hdl > 100)) {
+        errorMessage.textContent = 'HDL must be between 20 and 100 mg/dL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate triglycerides - between 50 and 500
+  function validateTriglycerides(input) {
+    const triglycerides = parseFloat(input.value);
+    const errorMessage = document.getElementById('triglycerides-error-message');
+
+    if (triglycerides !== '' && (triglycerides < 50 || triglycerides > 500)) {
+        errorMessage.textContent = 'Triglycerides must be between 50 and 500 mg/dL.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+  
+  // Validate protein - between 5 and 100
+  function validateProtein(input) {
+    const protein = parseFloat(input.value);
+    const errorMessage = document.getElementById('protein-error-message');
+
+    if (protein !== '' && (protein < 5 || protein > 100)) {
+        errorMessage.textContent = 'Protein must be between 5 and 100 g/L.';
+    } else {
+        errorMessage.textContent = '';
+    }
+  }
+</script>
+<body>
+  <div class="background-gradient"></div>
+  <div class="background-pattern"></div>
+
+  <nav class="navbar navbar-expand-lg app-navbar fixed-top">
+    <div class="container-lg">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+        <span class="brand-icon"><i class="fas fa-heartbeat"></i></span>
+        <span class="brand-title">Health Care Advisor</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-center" id="navbarNav">
+        <ul class="navbar-nav align-items-lg-center">
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('home') }}">
+              <i class="fas fa-arrow-left me-2"></i>Back to Detection System
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('health_predictor') }}">Home</a>
+          </li>
+          <li class="nav-item active">
+            <a class="nav-link" href="{{ url_for('health_predictor_predict_page') }}">Predict</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('health_predictor_login') }}"><strong>Logout</strong></a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="main-surface shadow-lg">
+      <div class="hero-section">
+        <span class="subhead">Health Prediction System</span>
+        <h1 class="display-4">Analyze Your Health</h1>
+        <p class="text-dark lead mb-4">Enter your health information below for a comprehensive analysis</p>
+      </div>
+
+      <div class="form-container">
+        <h1 class="section-title">Health Prediction Form</h1>
+        
+        <div class="row">
+          <div class="col-lg-8 mx-auto">
+            <div class="info-box">
+              <div class="icon">
+                <span class="fas fa-info-circle"></span>
+              </div>
+              <h5>Important Information</h5>
+              <p class="mb-0">Please enter accurate health information for the most precise predictions. All fields are required for analysis.</p>
+            </div>
+          </div>
+        </div>
+        
+        <form class="main-form" action="{{ url_for('health_predictor_predict')}}" method="POST">
+          <div class="row">
+            <!-- Left Column - Personal Information -->
+            <div class="col-lg-6">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <h3>Personal Information</h3>
+                </div>
+                
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-user"></span>
+                    <input type="text" class="form-control" placeholder="Enter Your Name" name="name" required oninput="validateName(this)">
+                  </div>
+                  <span id="name-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-venus-mars"></span>
+                    <select name="gender" class="custom-select" required>
+                      <option value="" disabled selected>Select Gender</option>
+                      <option value="0">Female</option>
+                      <option value="1">Male</option>
+                      <option value="2">Prefer not to specify</option>
+                      <option value="3">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-calendar-alt"></span>
+                    <input type="number" class="form-control" id="age" placeholder="Age (15-100)" name="age" required oninput="validateAge(this)">
+                  </div>
+                  <span id="age-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-weight"></span>
+                    <input type="number" class="form-control" id="weight" placeholder="Weight (kg)" name="weight" required oninput="validateWeight(this)">
+                  </div>
+                  <span id="weight-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-tint"></span>
+                    <select name="blood_group" class="custom-select" required>
+                      <option value="" disabled selected>Blood Group</option>
+                      <option value="0">A+</option>
+                      <option value="1">A-</option>
+                      <option value="2">B+</option>
+                      <option value="3">B-</option>
+                      <option value="4">AB+</option>
+                      <option value="5">AB-</option>
+                      <option value="6">O+</option>
+                      <option value="7">O-</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-heartbeat"></span>
+                    <input type="number" class="form-control" id="bp" placeholder="Blood Pressure (50-500)" name="bp" required oninput="validateBP(this)">
+                  </div>
+                  <span id="bp-error-message" class="error-message"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column - Medical Metrics -->
+            <div class="col-lg-6">
+              <div class="form-card">
+                <div class="form-card-header">
+                  <h3>Medical Metrics</h3>
+                </div>
+                
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-tint"></span>
+                    <input type="number" step="0.1" class="form-control" id="hemoglobin" placeholder="Hemoglobin (3-18 g/dL)" name="hemo" required oninput="validateHemoglobin(this)">
+                  </div>
+                  <span id="hemoglobin-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-cube"></span>
+                    <input type="number" step="0.1" class="form-control" id="sugar" placeholder="Sugar (0-350 mg/dL)" name="sugar" required oninput="validateSugar(this)">
+                  </div>
+                  <span id="sugar-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" class="form-control" placeholder="Platelets (50000-500000/μL)" name="platelets" required oninput="validatePlatelets(this)">
+                  </div>
+                  <span id="platelets-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" class="form-control" placeholder="White Blood Cell (2000-20000/μL)" name="wbc" required oninput="validateWBC(this)">
+                  </div>
+                  <span id="wbc-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" step="0.1" class="form-control" placeholder="Red Blood Cell (3-7 million/μL)" name="rbc" required oninput="validateRBC(this)">
+                  </div>
+                  <span id="rbc-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" class="form-control" placeholder="Hemocratic (20-60)" name="hemocratic" required oninput="validateHemocratic(this)">
+                  </div>
+                  <span id="hemocratic-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" class="form-control" placeholder="Cholesterol (100-400 mg/dL)" name="cholesterol" required oninput="validateCholesterol(this)">
+                  </div>
+                  <span id="cholesterol-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" class="form-control" placeholder="LDL (50-200 mg/dL)" name="LDL" required oninput="validateLDL(this)">
+                  </div>
+                  <span id="ldl-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" class="form-control" placeholder="HDL (20-100 mg/dL)" name="HDL" required oninput="validateHDL(this)">
+                  </div>
+                  <span id="hdl-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" class="form-control" placeholder="Triglycerides (50-500 mg/dL)" name="triglycerides" required oninput="validateTriglycerides(this)">
+                  </div>
+                  <span id="triglycerides-error-message" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                  <div class="input-group-icon">
+                    <span class="icon fas fa-vial"></span>
+                    <input type="number" step="0.1" class="form-control" placeholder="Protein (5-100 g/L)" name="protein" required oninput="validateProtein(this)">
+                  </div>
+                  <span id="protein-error-message" class="error-message"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-12 mt-4">
+              <div class="text-center">
+                <button type="submit" class="btn btn-predict">
+                  <span class="icon fas fa-chart-line"></span>
+                  Analyze My Health
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+        
+        <div class="health-tip">
+          <div class="text-center">
+            <div class="icon">
+              <span class="fas fa-heart"></span>
+            </div>
+            <h4>Health Tip of the Day</h4>
+            <p class="mb-0">Regular health checkups can help detect potential issues early and improve treatment outcomes. Our AI-powered system provides accurate predictions to help you maintain optimal health.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="container-lg">
+      <div class="row px-md-3">
+        <div class="col-sm-6 col-lg-3 py-3">
+          <h5>Company</h5>
+          <ul class="footer-menu">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Career</a></li>
+            <li><a href="#">Editorial Team</a></li>
+            <li><a href="#">Protection</a></li>
+          </ul>
+        </div>
+        <div class="col-sm-6 col-lg-3 py-3">
+          <h5>More</h5>
+          <ul class="footer-menu">
+            <li><a href="#">Terms & Condition</a></li>
+            <li><a href="#">Privacy</a></li>
+            <li><a href="#">Advertise</a></li>
+            <li><a href="#">Join as Doctors</a></li>
+          </ul>
+        </div>
+        <div class="col-sm-6 col-lg-3 py-3">
+          <h5>Our Services</h5>
+          <ul class="footer-menu">
+            <li><a href="#">Health Prediction</a></li>
+            <li><a href="#">Nutrition Advice</a></li>
+            <li><a href="#">Fitness Plans</a></li>
+            <li><a href="#">Health Analytics</a></li>
+          </ul>
+        </div>
+        <div class="col-sm-6 col-lg-3 py-3">
+          <h5>Contact</h5>
+          <p class="footer-link mt-2">351 Willow Street Franklin, MA 02038</p>
+          <a href="#" class="footer-link">701-573-7582</a>
+          <a href="#" class="footer-link">healthcare@temporary.net</a>
+
+          <h5 class="mt-3">Social Media</h5>
+          <div class="footer-sosmed mt-3">
+            <a href="#" target="_blank"><span class="mai-logo-facebook-f"></span></a>
+            <a href="#" target="_blank"><span class="mai-logo-twitter"></span></a>
+            <a href="#" target="_blank"><span class="mai-logo-google-plus-g"></span></a>
+            <a href="#" target="_blank"><span class="mai-logo-instagram"></span></a>
+            <a href="#" target="_blank"><span class="mai-logo-linkedin-in"></span></a>
+          </div>
+        </div>
+      </div>
+
+      <hr>
+
+      <p id="copyright">Copyright &copy; 2020 <a href="https://macodeid.com/" target="_blank">MACode ID</a>. All right reserved</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='health_predictor/jquery-3.5.1.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='health_predictor/bootstrap.bundle.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='health_predictor/owl.carousel.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='health_predictor/wow.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='health_predictor/theme.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,620 @@
+{% extends "layout.html" %}
+
+{% block title %}Real-time Fruit & Vegetable Detection - Webcam{% endblock %}
+
+{% block content %}
+<div class="webcam-page">
+    <!-- Header Section -->
+    <div class="text-center mb-4" data-aos="fade-up">
+        <h1 class="display-5 fw-bold mb-3">
+            <i class="fas fa-video me-3 text-primary"></i>
+            Real-time Detection
+        </h1>
+        <p class="lead text-muted">
+            Point your camera at fruits or vegetables for instant AI-powered recognition
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Webcam Section -->
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card webcam-card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-camera me-2"></i>Live Camera Feed
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="webcam-container" id="webcamContainer">
+                        <!-- Fallback input for mobile when getUserMedia is blocked (HTTP on LAN) -->
+                        <input id="mobileCapture" type="file" accept="image/*" capture="environment" style="display:none;" />
+                        <div id="webcamPlaceholder" class="webcam-placeholder">
+                            <div class="placeholder-content">
+                                <i class="fas fa-camera fa-4x mb-4 text-muted"></i>
+                                <h4 class="text-muted mb-3">Camera Ready</h4>
+                                <p class="text-muted mb-4">
+                                    Click "Start Webcam" to begin real-time fruit and vegetable detection
+                                </p>
+                                <div id="insecureNotice" class="alert alert-warning mb-3" style="display:none;">
+                                    <i class="fas fa-lock-open me-2"></i>
+                                    This page is not served over HTTPS. Mobile browsers may block camera access on HTTP. Use the <strong>Capture from Camera</strong> button below as a fallback, or open via HTTPS.
+                                </div>
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Tip:</strong> Ensure good lighting and hold fruits/vegetables close to the camera for best results
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Controls -->
+                    <div class="card-footer bg-light">
+                        <div class="d-flex flex-wrap gap-2 justify-content-center mb-3">
+                            <button class="btn btn-primary btn-lg" id="startWebcam">
+                                <i class="fas fa-play me-2"></i>Start Webcam
+                            </button>
+                            <button class="btn btn-outline-primary btn-lg" id="mobileCaptureBtn" type="button">
+                                <i class="fas fa-mobile-alt me-2"></i>Capture from Camera
+                            </button>
+                        </div>
+                        
+                        <!-- Detection Status -->
+                        <div id="detectionStatus" class="text-center mb-3" style="display: none;">
+                            <div class="spinner-border spinner-border-sm text-primary me-2" role="status">
+                                <span class="visually-hidden">Detecting...</span>
+                            </div>
+                            <span class="text-muted">Analyzing frame for fruits and vegetables...</span>
+                        </div>
+                        
+                        <!-- No Detection Message -->
+                        <div id="noDetectionMessage" class="alert alert-warning text-center mb-3" style="display: none;">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>No fruit/vegetable detected</strong>
+                            <p class="mb-0 mt-2" id="noDetectionText">Please point the camera at a fruit or vegetable. People, animals, and other objects are not detected.</p>
+                        </div>
+                        
+                        <!-- Settings -->
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="enableVoice" checked>
+                                    <label class="form-check-label" for="enableVoice">
+                                        <i class="fas fa-volume-up me-1"></i>Voice Announcements
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="useGemini">
+                                    <label class="form-check-label" for="useGemini">
+                                        <i class="fas fa-robot me-1"></i>Use Gemini API
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label for="confidenceThreshold" class="form-label">
+                                    <i class="fas fa-sliders-h me-1"></i>Confidence Threshold: 
+                                    <span id="confidenceThresholdValue" class="fw-bold text-primary">50%</span>
+                                </label>
+                                <input type="range" class="form-range" id="confidenceThreshold" min="40" max="90" step="5" value="50">
+                                <div class="d-flex justify-content-between">
+                                    <small class="text-muted">Lower (40%)</small>
+                                    <small class="text-muted">Higher (90%)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="col-lg-4" data-aos="fade-left">
+            <!-- Current Detection -->
+            <div class="card mb-4 shadow-sm" id="currentDetectionCard" style="display: none;">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>Current Detection
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <h5 id="currentItemName" class="text-primary mb-3"></h5>
+                    <div class="detection-details">
+                        <div class="detail-item mb-2">
+                            <span class="detail-label">Confidence:</span>
+                            <span id="currentConfidence" class="badge bg-primary"></span>
+                        </div>
+                        <div class="detail-item mb-2">
+                            <span class="detail-label">Ripeness:</span>
+                            <span id="currentRipeness" class="ripeness-indicator"></span>
+                        </div>
+                        <div class="detail-item mb-2">
+                            <span class="detail-label">Quality:</span>
+                            <span id="currentQuality" class="quality-indicator"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Edibility:</span>
+                            <span id="currentEdibility" class="fw-bold text-success"></span>
+                        </div>
+                    </div>
+                    <div class="mt-3" id="topKContainer" style="display:none;">
+                        <small class="text-muted d-block mb-2">Other likely matches:</small>
+                        <div id="topKList" class="d-flex flex-wrap gap-1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detection History -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Detections
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div id="historyList" class="detection-history">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-info-circle fa-2x mb-3 d-block"></i>
+                            <p class="mb-0">Start webcam to see detections</p>
+                            <small class="d-block mt-2">
+                                <strong>Tips for better detection:</strong><br>
+                                • Good lighting<br>
+                                • Hold items close to camera<br>
+                                • Keep objects centered<br>
+                                • Only fruits/vegetables are detected
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Session Statistics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="stat-box bg-primary text-white rounded p-3">
+                                <h4 class="mb-0" id="totalDetections">0</h4>
+                                <small>Total</small>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="stat-box bg-success text-white rounded p-3">
+                                <h4 class="mb-0" id="avgConfidence">0%</h4>
+                                <small>Avg Confidence</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Capture Modal -->
+<div class="modal fade" id="captureModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-camera me-2"></i>Captured Image Analysis
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <img id="capturedImage" class="img-fluid rounded shadow" alt="Captured Image">
+                    </div>
+                    <div class="col-md-6">
+                        <div id="captureResults"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="saveDetection">
+                    <i class="fas fa-save me-2"></i>Save Detection
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Load the webcam integration scripts -->
+<script src="/static/webcam-component/webcam-integration.js"></script>
+<script src="/static/webcam-component/robust-webcam-integration.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM loaded, initializing webcam integration');
+    
+    // Initialize variables
+    let detectionHistory = [];
+    let currentDetection = null;
+    let webcamIntegration = null;
+    
+    // Get DOM elements
+    const startWebcamBtn = document.getElementById('startWebcam');
+    const enableVoiceCheckbox = document.getElementById('enableVoice');
+    const useGeminiCheckbox = document.getElementById('useGemini');
+    const thresholdSlider = document.getElementById('confidenceThreshold');
+    const thresholdValue = document.getElementById('confidenceThresholdValue');
+    const mobileCapture = document.getElementById('mobileCapture');
+    const mobileCaptureBtn = document.getElementById('mobileCaptureBtn');
+    
+    console.log('DOM elements retrieved:', {
+        startWebcamBtn: !!startWebcamBtn,
+        enableVoiceCheckbox: !!enableVoiceCheckbox,
+        thresholdSlider: !!thresholdSlider,
+        thresholdValue: !!thresholdValue,
+        mobileCapture: !!mobileCapture,
+        mobileCaptureBtn: !!mobileCaptureBtn
+    });
+    
+    // Update threshold display
+    thresholdSlider.addEventListener('input', function() {
+        thresholdValue.textContent = `${this.value}%`;
+    });
+    
+    // Initialize voice settings
+    fetch('/api/settings')
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                enableVoiceCheckbox.checked = !!data.settings.voice_enabled;
+                const val = Math.round((data.settings.detection_confidence_threshold || 0.5) * 100);
+                thresholdSlider.value = val;
+                thresholdValue.textContent = `${val}%`;
+                // Ensure Gemini is disabled by default
+                if (useGeminiCheckbox) {
+                    useGeminiCheckbox.checked = false;
+                }
+            }
+        })
+        .catch(() => {
+            // Ensure Gemini is disabled by default even if settings fetch fails
+            if (useGeminiCheckbox) {
+                useGeminiCheckbox.checked = false;
+            }
+        });
+    
+    // Voice checkbox
+    enableVoiceCheckbox.addEventListener('change', function() {
+        fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ voice_enabled: this.checked })
+        }).catch(() => {});
+    });
+    
+    // Mobile capture fallback (input capture)
+    mobileCaptureBtn.addEventListener('click', function() {
+        if (mobileCapture) mobileCapture.click();
+    });
+    
+    mobileCapture.addEventListener('change', function(evt) {
+        const file = evt.target.files && evt.target.files[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('image', file, 'mobile_capture.jpg');
+        formData.append('fruits_only', '1');
+        document.getElementById('detectionStatus').style.display = 'block';
+        fetch('/api/predict', { method: 'POST', body: formData })
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('detectionStatus').style.display = 'none';
+                if (data.success && data.detection) {
+                    hideNoDetectionMessage();
+                    updateCurrentDetection(data.detection);
+                    addToHistory(data.detection);
+                    updateStatistics();
+                } else {
+                    showNoDetectionMessage(data.message || 'No fruit/vegetable detected');
+                    hideCurrentDetection();
+                }
+            })
+            .catch(err => {
+                console.error('Mobile capture error:', err);
+                document.getElementById('detectionStatus').style.display = 'none';
+                alert('Failed to analyze captured image.');
+            })
+            .finally(() => {
+                // reset input so user can select same file again if needed
+                mobileCapture.value = '';
+            });
+    });
+    
+    // Start webcam with new component
+    if (startWebcamBtn) {
+        startWebcamBtn.addEventListener('click', function() {
+            console.log('Start webcam button clicked');
+            
+            // Check if mediaDevices is available
+            if (!navigator.mediaDevices) {
+                alert('Media devices not supported in your browser. Please try a different browser or check permissions.');
+                return;
+            }
+            
+            // Try the robust implementation first
+            try {
+                // Check if we already have a webcam container
+                let container = document.getElementById('webcam-container');
+                if (!container) {
+                    // Create a container div for the webcam component inside the webcamContainer
+                    container = document.createElement('div');
+                    container.id = 'webcam-container';
+                    container.style.width = '100%';
+                    container.style.height = 'auto';
+                    // Insert into the existing webcamContainer div
+                    const webcamContainer = document.getElementById('webcamContainer');
+                    if (webcamContainer) {
+                        // Clear any existing content
+                        webcamContainer.innerHTML = '';
+                        webcamContainer.appendChild(container);
+                    } else {
+                        // Fallback to appending to body
+                        document.body.appendChild(container);
+                    }
+                }
+                
+                // Initialize the robust webcam integration with the container ID
+                webcamIntegration = new RobustWebcamIntegration('webcam-container');
+                
+                console.log('Using Robust Webcam Integration');
+            } catch (error) {
+                console.warn('Robust implementation failed, falling back to original:', error);
+                // Fallback to original implementation
+                webcamIntegration = new WebcamIntegration();
+            }
+            
+            // Define callbacks
+            const onCapture = async (imageData, result = null) => {
+                try {
+                    // If we have a result from real-time detection, use it
+                    if (result) {
+                        console.log('Real-time detection result received');
+                        handleDetectionResult(result);
+                        return;
+                    }
+                    
+                    console.log('Image captured, sending to backend');
+                    // Show detection status
+                    document.getElementById('detectionStatus').style.display = 'block';
+                    
+                    // Check if we should use Gemini API
+                    const useGemini = useGeminiCheckbox && useGeminiCheckbox.checked;
+                    
+                    // Send to backend for detection
+                    const detectionResult = await webcamIntegration.sendToBackend(imageData, useGemini);
+                    
+                    // Hide detection status
+                    document.getElementById('detectionStatus').style.display = 'none';
+                    
+                    handleDetectionResult(detectionResult);
+                } catch (error) {
+                    console.error('Detection error:', error);
+                    document.getElementById('detectionStatus').style.display = 'none';
+                    alert('Failed to analyze image. Please try again.');
+                }
+            };
+            
+            // Handle detection result
+            const handleDetectionResult = (result) => {
+                // Hide detection status regardless of success or failure
+                document.getElementById('detectionStatus').style.display = 'none';
+                
+                if (result.success && result.detection) {
+                    // Update UI with detection results
+                    hideNoDetectionMessage();
+                    updateCurrentDetection(result.detection);
+                    addToHistory(result.detection);
+                    updateStatistics();
+                } else {
+                    // No detection or error with detailed message
+                    let errorMessage = result.message || 'No fruit/vegetable detected. Ensure good lighting and hold the item close to the camera.';
+                    
+                    // If it's not a fruit or vegetable, provide specific feedback
+                    if (result.detection && result.detection.item_name === 'unknown') {
+                        errorMessage = 'The detected object is not a fruit or vegetable. Only fruits and vegetables are recognized by this system.';
+                    }
+                    
+                    // If there was a processing error, show a more user-friendly message
+                    if (result.error) {
+                        errorMessage = 'Failed to process the image. Please try again. (' + (result.message || result.error) + ')';
+                    }
+                    
+                    showNoDetectionMessage(errorMessage);
+                    hideCurrentDetection();
+                }
+            };
+            
+            const onCancel = (error) => {
+                console.log('Webcam cancelled', error);
+                // Re-enable the start button
+                startWebcamBtn.disabled = false;
+                
+                // If there was an error, show it
+                if (error) {
+                    alert(`Webcam error: ${error.message || error}`);
+                }
+            };
+            
+            // Disable the start button
+            startWebcamBtn.disabled = true;
+            
+            // Set up the callbacks directly since initialization happens in constructor
+            webcamIntegration.onCaptureCallback = onCapture;
+            webcamIntegration.onCancelCallback = onCancel;
+            
+            // Start the camera directly since initialization happens in constructor
+            webcamIntegration.startCamera();
+        });
+    } else {
+        console.error('Start webcam button not found');
+    }
+    
+    // Utility functions (kept from original)
+    function formatTime(date) {
+        return date.toLocaleTimeString();
+    }
+    
+    // Update current detection display
+    function updateCurrentDetection(detection) {
+        currentDetection = detection;
+        const card = document.getElementById('currentDetectionCard');
+        
+        document.getElementById('currentItemName').textContent = detection.name;
+        document.getElementById('currentConfidence').textContent = `${(detection.confidence * 100).toFixed(1)}%`;
+        
+        const ripeness = typeof detection.ripeness === 'string' ? 
+            detection.ripeness : (detection.ripeness?.level || detection.ripeness?.ripeness || 'Unknown');
+        const ripenessEl = document.getElementById('currentRipeness');
+        ripenessEl.textContent = ripeness.charAt(0).toUpperCase() + ripeness.slice(1);
+        ripenessEl.className = `ripeness-indicator ripeness-${ripeness.toLowerCase().replace(' ', '-')}`;
+        
+        const quality = typeof detection.quality === 'string' ? 
+            detection.quality : (detection.quality?.quality || 'Unknown');
+        const qualityEl = document.getElementById('currentQuality');
+        qualityEl.textContent = quality.charAt(0).toUpperCase() + quality.slice(1);
+        qualityEl.className = `quality-indicator quality-${quality.toLowerCase()}`;
+        
+        const edibilityEl = document.getElementById('currentEdibility');
+        if (typeof detection.edibility_score === 'number') {
+            edibilityEl.textContent = `${(detection.edibility_score * 100).toFixed(0)}% Edible`;
+        } else {
+            edibilityEl.textContent = 'N/A';
+        }
+        
+        // Top-K predictions
+        const topK = Array.isArray(detection.top_k) ? detection.top_k : [];
+        const topKContainer = document.getElementById('topKContainer');
+        const topKList = document.getElementById('topKList');
+        if (topK.length > 0) {
+            topKContainer.style.display = 'block';
+            topKList.innerHTML = topK.map(item => 
+                `<span class="badge bg-secondary">${item.name} ${(item.confidence * 100).toFixed(0)}%</span>`
+            ).join(' ');
+        } else {
+            topKContainer.style.display = 'none';
+        }
+        
+        card.style.display = 'block';
+    }
+    
+    // Show an explicit "No fruit/vegetable detected" state in the current panel
+    function showNoCurrentDetection() {
+        currentDetection = null;
+        const card = document.getElementById('currentDetectionCard');
+        const nameEl = document.getElementById('currentItemName');
+        const confEl = document.getElementById('currentConfidence');
+        const ripenessEl = document.getElementById('currentRipeness');
+        const qualityEl = document.getElementById('currentQuality');
+        const edibilityEl = document.getElementById('currentEdibility');
+
+        nameEl.textContent = 'No fruits/vegetables detected';
+        confEl.textContent = '';
+        ripenessEl.textContent = '';
+        ripenessEl.className = 'ripeness-indicator';
+        qualityEl.textContent = '';
+        qualityEl.className = 'quality-indicator';
+        edibilityEl.textContent = '';
+
+        card.style.display = 'block';
+    }
+    
+    // Show no detection message with detailed information
+    function showNoDetectionMessage(customMessage) {
+        const messageEl = document.getElementById('noDetectionMessage');
+        const textEl = document.getElementById('noDetectionText');
+        if (messageEl) {
+            if (customMessage) {
+                textEl.innerHTML = customMessage; // Use innerHTML to support formatting
+            } else {
+                textEl.textContent = 'Please point the camera at a fruit or vegetable. People, animals, and other objects are not detected.';
+            }
+            messageEl.style.display = 'block';
+        }
+    }
+    
+    // Hide no detection message
+    function hideNoDetectionMessage() {
+        const messageEl = document.getElementById('noDetectionMessage');
+        if (messageEl) {
+            messageEl.style.display = 'none';
+        }
+    }
+    
+    // Hide current detection
+    function hideCurrentDetection() {
+        document.getElementById('currentDetectionCard').style.display = 'none';
+        currentDetection = null;
+    }
+    
+    // Add to history
+    function addToHistory(detection) {
+        detectionHistory.unshift({
+            ...detection,
+            timestamp: new Date()
+        });
+        
+        if (detectionHistory.length > 10) {
+            detectionHistory = detectionHistory.slice(0, 10);
+        }
+        
+        updateHistoryDisplay();
+    }
+
+    // Update history display
+    function updateHistoryDisplay() {
+        const historyList = document.getElementById('historyList');
+        
+        if (detectionHistory.length === 0) {
+            historyList.innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-info-circle fa-2x mb-3 d-block"></i>
+                    <p class="mb-0">No detections yet</p>
+                </div>
+            `;
+            return;
+        }
+        
+        historyList.innerHTML = detectionHistory.map(detection => `
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between mb-2">
+                    <h6 class="mb-0">${detection.name}</h6>
+                    <small class="text-muted">${formatTime(detection.timestamp)}</small>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge bg-success">${(detection.confidence * 100).toFixed(0)}%</span>
+                    <span class="ripeness-indicator ripeness-${(typeof detection.ripeness === 'string' ? detection.ripeness : detection.ripeness?.level || 'Unknown').toLowerCase().replace(' ', '-')}">
+                        ${typeof detection.ripeness === 'string' ? detection.ripeness : detection.ripeness?.level || 'Unknown'}
+                    </span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Update statistics
+    function updateStatistics() {
+        document.getElementById('totalDetections').textContent = detectionHistory.length;
+        
+        if (detectionHistory.length > 0) {
+            const avgConfidence = detectionHistory.reduce((sum, d) => sum + d.confidence, 0) / detectionHistory.length;
+            document.getElementById('avgConfidence').textContent = `${(avgConfidence * 100).toFixed(0)}%`;
+        }
+    }
+    
+    // Initialize
+    updateHistoryDisplay();
+    updateStatistics();
+});
+</script>
+{% endblock %}

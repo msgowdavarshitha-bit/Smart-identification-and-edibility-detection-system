@@ -1,0 +1,224 @@
+{% extends "layout.html" %}
+
+{% block title %}Settings - Smart Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-3">
+                <i class="fas fa-cog me-2"></i>System Settings
+            </h2>
+            <p class="text-muted">Configure system preferences and customize your detection experience.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">General Settings</h5>
+                </div>
+                <div class="card-body">
+                    <form id="settingsForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="voiceEnabled" class="form-label">Voice Assistance</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="voiceEnabled" checked>
+                                    <label class="form-check-label" for="voiceEnabled">
+                                        Enable voice announcements
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="maxImageSize" class="form-label">Maximum Image Size (MB)</label>
+                                <select class="form-select" id="maxImageSize">
+                                    <option value="5">5 MB</option>
+                                    <option value="10">10 MB</option>
+                                    <option value="16" selected>16 MB</option>
+                                    <option value="25">25 MB</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="confidenceThreshold" class="form-label">Confidence Threshold</label>
+                                <input type="range" class="form-range" id="confidenceThreshold" min="0" max="100" value="50">
+                                <div class="d-flex justify-content-between">
+                                    <small>0%</small>
+                                    <small id="confidenceValue">50%</small>
+                                    <small>100%</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="qualityThreshold" class="form-label">Quality Threshold</label>
+                                <input type="range" class="form-range" id="qualityThreshold" min="0" max="100" value="60">
+                                <div class="d-flex justify-content-between">
+                                    <small>0%</small>
+                                    <small id="qualityValue">60%</small>
+                                    <small>100%</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableRipenessAnalysis" checked>
+                                <label class="form-check-label" for="enableRipenessAnalysis">
+                                    Enable ripeness analysis
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableQualityAssessment" checked>
+                                <label class="form-check-label" for="enableQualityAssessment">
+                                    Enable quality assessment
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="enableHealthAlerts" checked>
+                                <label class="form-check-label" for="enableHealthAlerts">
+                                    Enable health alerts
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Save Settings
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary ms-2" id="resetDefaults">
+                            <i class="fas fa-undo me-2"></i>Reset to Defaults
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">System Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Version:</strong> 1.0.0
+                    </div>
+                    <div class="mb-3">
+                        <strong>Database:</strong> SQLite
+                    </div>
+                    <div class="mb-3">
+                        <strong>Model:</strong> YOLO + CNN
+                    </div>
+                    <div class="mb-3">
+                        <strong>Last Updated:</strong> <span id="lastUpdated">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load current settings
+    loadSettings();
+
+    // Form submission
+    document.getElementById('settingsForm').addEventListener('submit', saveSettings);
+    document.getElementById('resetDefaults').addEventListener('click', resetDefaults);
+
+    // Range input updates
+    document.getElementById('confidenceThreshold').addEventListener('input', function() {
+        document.getElementById('confidenceValue').textContent = this.value + '%';
+    });
+    document.getElementById('qualityThreshold').addEventListener('input', function() {
+        document.getElementById('qualityValue').textContent = this.value + '%';
+    });
+
+    function loadSettings() {
+        fetch('/api/settings')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                populateSettings(data.settings);
+            }
+        })
+        .catch(error => {
+            console.error('Error loading settings:', error);
+        });
+    }
+
+    function populateSettings(settings) {
+        if (settings.voice_enabled !== undefined) {
+            document.getElementById('voiceEnabled').checked = settings.voice_enabled;
+        }
+        if (settings.max_image_size !== undefined) {
+            document.getElementById('maxImageSize').value = settings.max_image_size;
+        }
+        if (settings.detection_confidence_threshold !== undefined) {
+            document.getElementById('confidenceThreshold').value = settings.detection_confidence_threshold * 100;
+            document.getElementById('confidenceValue').textContent = Math.round(settings.detection_confidence_threshold * 100) + '%';
+        }
+        if (settings.quality_threshold !== undefined) {
+            document.getElementById('qualityThreshold').value = settings.quality_threshold * 100;
+            document.getElementById('qualityValue').textContent = Math.round(settings.quality_threshold * 100) + '%';
+        }
+        
+        document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+    }
+
+    function saveSettings(e) {
+        e.preventDefault();
+        const settings = {
+            voice_enabled: document.getElementById('voiceEnabled').checked,
+            max_image_size: parseInt(document.getElementById('maxImageSize').value),
+            detection_confidence_threshold: document.getElementById('confidenceThreshold').value / 100,
+            quality_threshold: document.getElementById('qualityThreshold').value / 100,
+            enable_ripeness_analysis: document.getElementById('enableRipenessAnalysis').checked,
+            enable_quality_assessment: document.getElementById('enableQualityAssessment').checked,
+            enable_health_alerts: document.getElementById('enableHealthAlerts').checked
+        };
+
+        fetch('/api/settings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(settings)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Settings saved successfully!');
+            } else {
+                alert('Failed to save settings');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving settings:', error);
+            alert('Error saving settings');
+        });
+    }
+
+    function resetDefaults() {
+        if (confirm('Are you sure you want to reset all settings to defaults?')) {
+            document.getElementById('voiceEnabled').checked = true;
+            document.getElementById('maxImageSize').value = 16;
+            document.getElementById('confidenceThreshold').value = 50;
+            document.getElementById('confidenceValue').textContent = '50%';
+            document.getElementById('qualityThreshold').value = 60;
+            document.getElementById('qualityValue').textContent = '60%';
+            document.getElementById('enableRipenessAnalysis').checked = true;
+            document.getElementById('enableQualityAssessment').checked = true;
+            document.getElementById('enableHealthAlerts').checked = true;
+            
+            alert('Settings reset to defaults!');
+        }
+    }
+});
+</script>
+{% endblock %}

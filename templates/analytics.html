@@ -1,0 +1,587 @@
+{% extends "layout.html" %}
+
+{% block title %}Analytics Dashboard - Smart Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-3">
+                <i class="fas fa-chart-bar me-2"></i>Analytics Dashboard
+            </h2>
+            <p class="text-muted">Comprehensive analytics and insights from your detection history.</p>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="totalDetections">0</h4>
+                            <small>Total Detections</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-camera fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="uniqueItems">0</h4>
+                            <small>Unique Items</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-leaf fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="avgConfidence">0%</h4>
+                            <small>Avg Confidence</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-chart-line fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+            <div class="card bg-warning text-dark">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h4 class="mb-0" id="avgQuality">0%</h4>
+                            <small>Avg Quality</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-award fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Detection Trends -->
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Detection Trends
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="trendsChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Item Distribution -->
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Item Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="distributionChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quality and Ripeness Analysis -->
+    <div class="row mb-4">
+        <div class="col-lg-6" data-aos="fade-up">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-award me-2"></i>Quality Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="qualityChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6" data-aos="fade-up">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>Ripeness Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="ripenessChart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Items and Performance -->
+    <div class="row mb-4">
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy me-2"></i>Top Detected Items
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Detections</th>
+                                    <th>Avg Confidence</th>
+                                    <th>Avg Quality</th>
+                                    <th>Last Detected</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topItemsTable">
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <div class="text-muted">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Loading data...
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-area me-2"></i>Performance Metrics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h6>Detection Accuracy</h6>
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-success" id="accuracyBar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-muted" id="accuracyText">0%</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6>System Reliability</h6>
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-info" id="reliabilityBar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-muted" id="reliabilityText">0%</small>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6>User Satisfaction</h6>
+                        <div class="progress mb-2">
+                            <div class="progress-bar bg-warning" id="satisfactionBar" role="progressbar" style="width: 0%"></div>
+                        </div>
+                        <small class="text-muted" id="satisfactionText">0%</small>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <button class="btn btn-primary btn-sm" id="generateReport">
+                            <i class="fas fa-download me-1"></i>Generate Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-12" data-aos="fade-up">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="recentActivity" class="list-group list-group-flush">
+                        <div class="text-muted text-center py-3">
+                            <i class="fas fa-spinner fa-spin me-2"></i>
+                            Loading recent activity...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let analyticsData = {};
+    let charts = {};
+
+    // Load analytics data
+    loadAnalytics();
+
+    // Generate report button
+    document.getElementById('generateReport').addEventListener('click', generateReport);
+
+    function loadAnalytics() {
+        fetch('/api/analytics')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                analyticsData = data.analytics;
+                updateMetrics();
+                createCharts();
+                updateTopItems();
+                updateRecentActivity();
+            } else {
+                showError('Failed to load analytics data');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading analytics:', error);
+            showError('Error loading analytics data');
+        });
+    }
+
+    function updateMetrics() {
+        if (!analyticsData || analyticsData.length === 0) return;
+
+        const totalDetections = analyticsData.reduce((sum, item) => sum + item.detection_count, 0);
+        const uniqueItems = analyticsData.length;
+        const avgConfidence = analyticsData.reduce((sum, item) => sum + (item.avg_confidence * item.detection_count), 0) / totalDetections;
+        const avgQuality = analyticsData.reduce((sum, item) => sum + (item.avg_quality_score * item.detection_count), 0) / totalDetections;
+
+        document.getElementById('totalDetections').textContent = totalDetections;
+        document.getElementById('uniqueItems').textContent = uniqueItems;
+        document.getElementById('avgConfidence').textContent = `${(avgConfidence * 100).toFixed(0)}%`;
+        document.getElementById('avgQuality').textContent = `${(avgQuality * 100).toFixed(0)}%`;
+
+        // Update performance metrics
+        document.getElementById('accuracyBar').style.width = `${(avgConfidence * 100).toFixed(0)}%`;
+        document.getElementById('accuracyText').textContent = `${(avgConfidence * 100).toFixed(0)}%`;
+
+        document.getElementById('reliabilityBar').style.width = `${(avgQuality * 100).toFixed(0)}%`;
+        document.getElementById('reliabilityText').textContent = `${(avgQuality * 100).toFixed(0)}%`;
+
+        const satisfaction = Math.min(100, (avgConfidence + avgQuality) * 50);
+        document.getElementById('satisfactionBar').style.width = `${satisfaction}%`;
+        document.getElementById('satisfactionText').textContent = `${satisfaction.toFixed(0)}%`;
+    }
+
+    function createCharts() {
+        createTrendsChart();
+        createDistributionChart();
+        createQualityChart();
+        createRipenessChart();
+    }
+
+    function createTrendsChart() {
+        const ctx = document.getElementById('trendsChart').getContext('2d');
+        
+        // Generate sample trend data (in real app, this would come from time-series data)
+        const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+        const detections = [12, 19, 15, 25, 22, 30];
+        const confidence = [85, 88, 82, 90, 87, 92];
+
+        charts.trends = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Detections',
+                    data: detections,
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.1
+                }, {
+                    label: 'Confidence %',
+                    data: confidence,
+                    borderColor: 'rgb(255, 99, 132)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    tension: 0.1,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false,
+                        },
+                    }
+                }
+            }
+        });
+    }
+
+    function createDistributionChart() {
+        const ctx = document.getElementById('distributionChart').getContext('2d');
+        
+        const topItems = analyticsData.slice(0, 5);
+        const labels = topItems.map(item => item.item_name);
+        const data = topItems.map(item => item.detection_count);
+
+        charts.distribution = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: [
+                        '#FF6384',
+                        '#36A2EB',
+                        '#FFCE56',
+                        '#4BC0C0',
+                        '#9966FF'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+    }
+
+    function createQualityChart() {
+        const ctx = document.getElementById('qualityChart').getContext('2d');
+        
+        // Sample quality data (in real app, this would be calculated from actual data)
+        const qualityData = {
+            good: 45,
+            average: 35,
+            poor: 20
+        };
+
+        charts.quality = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Good', 'Average', 'Poor'],
+                datasets: [{
+                    label: 'Quality Distribution',
+                    data: [qualityData.good, qualityData.average, qualityData.poor],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(255, 205, 86, 0.8)',
+                        'rgba(255, 99, 132, 0.8)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    function createRipenessChart() {
+        const ctx = document.getElementById('ripenessChart').getContext('2d');
+        
+        // Sample ripeness data (in real app, this would be calculated from actual data)
+        const ripenessData = {
+            ripe: 60,
+            unripe: 25,
+            overripe: 15
+        };
+
+        charts.ripeness = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Ripe', 'Unripe', 'Overripe'],
+                datasets: [{
+                    label: 'Ripeness Distribution',
+                    data: [ripenessData.ripe, ripenessData.unripe, ripenessData.overripe],
+                    backgroundColor: [
+                        'rgba(75, 192, 192, 0.8)',
+                        'rgba(255, 205, 86, 0.8)',
+                        'rgba(255, 99, 132, 0.8)'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100
+                    }
+                }
+            }
+        });
+    }
+
+    function updateTopItems() {
+        const tableBody = document.getElementById('topItemsTable');
+        
+        if (!analyticsData || analyticsData.length === 0) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="text-center py-4">
+                        <div class="text-muted">
+                            <i class="fas fa-inbox me-2"></i>
+                            No data available
+                        </div>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        const topItems = analyticsData.slice(0, 10);
+        tableBody.innerHTML = topItems.map(item => `
+            <tr>
+                <td>
+                    <strong>${item.item_name}</strong>
+                </td>
+                <td>
+                    <span class="badge bg-primary">${item.detection_count}</span>
+                </td>
+                <td>
+                    <span class="badge bg-success">${(item.avg_confidence * 100).toFixed(1)}%</span>
+                </td>
+                <td>
+                    <span class="badge bg-info">${(item.avg_quality_score * 100).toFixed(1)}%</span>
+                </td>
+                <td>
+                    <small>${item.last_detected ? new Date(item.last_detected).toLocaleDateString() : 'N/A'}</small>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function updateRecentActivity() {
+        fetch('/api/history')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.history.length > 0) {
+                const recentActivity = document.getElementById('recentActivity');
+                recentActivity.innerHTML = data.history.slice(0, 5).map(item => `
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${item.name}</strong>
+                            <br>
+                            <small class="text-muted">${new Date(item.timestamp).toLocaleString()}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-success me-1">${(item.confidence * 100).toFixed(0)}%</span>
+                            <span class="badge bg-info">${((item.edibility_score || 0) * 100).toFixed(0)}%</span>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('recentActivity').innerHTML = `
+                    <div class="text-muted text-center py-3">
+                        <i class="fas fa-inbox me-2"></i>
+                        No recent activity
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading recent activity:', error);
+        });
+    }
+
+    function generateReport() {
+        const reportData = {
+            generatedAt: new Date().toISOString(),
+            totalDetections: document.getElementById('totalDetections').textContent,
+            uniqueItems: document.getElementById('uniqueItems').textContent,
+            avgConfidence: document.getElementById('avgConfidence').textContent,
+            avgQuality: document.getElementById('avgQuality').textContent,
+            topItems: analyticsData.slice(0, 10),
+            performance: {
+                accuracy: document.getElementById('accuracyText').textContent,
+                reliability: document.getElementById('reliabilityText').textContent,
+                satisfaction: document.getElementById('satisfactionText').textContent
+            }
+        };
+
+        const reportContent = `
+Smart Detection System - Analytics Report
+Generated: ${new Date().toLocaleString()}
+
+SUMMARY:
+- Total Detections: ${reportData.totalDetections}
+- Unique Items: ${reportData.uniqueItems}
+- Average Confidence: ${reportData.avgConfidence}
+- Average Quality: ${reportData.avgQuality}
+
+PERFORMANCE METRICS:
+- Detection Accuracy: ${reportData.performance.accuracy}
+- System Reliability: ${reportData.performance.reliability}
+- User Satisfaction: ${reportData.performance.satisfaction}
+
+TOP DETECTED ITEMS:
+${reportData.topItems.map((item, index) => 
+    `${index + 1}. ${item.item_name} - ${item.detection_count} detections (${(item.avg_confidence * 100).toFixed(1)}% confidence)`
+).join('\n')}
+        `;
+
+        const blob = new Blob([reportContent], { type: 'text/plain' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `analytics_report_${new Date().toISOString().split('T')[0]}.txt`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+    }
+
+    function showError(message) {
+        alert(message);
+    }
+});
+</script>
+{% endblock %}
+

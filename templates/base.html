@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Fruit & Vegetable Recognition System</title>
+    <link href="https://cdn.bootcss.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.bootcss.com/popper.js/1.12.9/umd/popper.min.js"></script>
+    <script src="https://cdn.bootcss.com/jquery/3.3.1/jquery.min.js"></script>
+    <script src="https://cdn.bootcss.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet"> 
+	<style>
+	.bg-dark {
+		background-color: #e30202!important;
+	}
+
+	#result {
+		color: #0a1c4ed1;
+	}
+	</style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand animate__animated animate__fadeIn" href="#">
+                <i class="fas fa-apple-alt mr-2"></i>Fruits and Vegetables Recognition System
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ml-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#how-it-works">How It Works</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#try-it">Try It</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero-section text-center py-5">
+        <div class="container">
+            <h1 class="animate__animated animate__fadeInDown">Smart Fruit & Vegetable Recognition</h1>
+            <p class="lead animate__animated animate__fadeInUp">Upload an image and let our AI identify the fruit or vegetable for you!</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="content" class="my-5">
+		  <div class="row">
+                <div class="col-md-6 animate__animated animate__fadeInLeft">
+                    <div class="info-card">
+                        <h3><i class="fas fa-info-circle mr-2"></i>About the System</h3>
+                        <p>Our intelligent fruit and vegetable recognition system uses advanced deep learning to accurately identify various types of produce. The system can recognize over 120 different types of fruits and vegetables with high accuracy.</p>
+                        <div class="features">
+                            <div class="feature">
+                                <i class="fas fa-brain"></i>
+                                <span>Deep Learning Powered</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-bolt"></i>
+                                <span>Fast Recognition</span>
+                            </div>
+                            <div class="feature">
+                                <i class="fas fa-check-circle"></i>
+                                <span>High Accuracy</span>
+                            </div>
+                        </div>
+                    </div>
+			</div>
+                <div class="col-md-6 animate__animated animate__fadeInRight">
+                    <div class="upload-card">
+                        <h4><i class="fas fa-upload mr-2"></i>Upload Image</h4>
+                        <form action="/predict" id="upload-file" method="post" enctype="multipart/form-data">
+                            <div class="upload-area" id="drop-zone">
+				<label for="imageUpload" class="upload-label">
+                                    <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                                    <p>Drag & Drop or Click to Upload</p>
+                                    <p class="small text-muted">Supports: JPG, JPEG, PNG</p>
+				</label>
+				<input type="file" name="image" id="imageUpload" accept=".png, .jpg, .jpeg">
+                            </div>
+			</form>
+
+			<div class="image-section" style="display:none;">
+				<div class="img-preview">
+                                <div id="imagePreview"></div>
+					</div>
+                            <div class="text-center mt-3">
+                                <button type="button" class="btn btn-primary btn-lg" id="btn-predict">
+                                    <i class="fas fa-magic mr-2"></i>Predict!
+                                </button>
+				</div>
+			</div>
+
+                        <div class="loader" style="display:none;">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <p>Analyzing image...</p>
+                        </div>
+
+                        <div class="result-section mt-4">
+                            <div id="result" class="result-box">
+                                <div class="prediction-info">
+                                    <div class="prediction-header">
+                                        <div class="prediction-icon">
+                                            <i class="fas fa-leaf"></i>
+                                        </div>
+                                        <div class="prediction-text">
+                                            <h4 class="prediction-title"></h4>
+                                            <div class="prediction-confidence"></div>
+                                        </div>
+                                    </div>
+                                    <div class="edibility-info">
+                                        <div class="edibility-icon">
+                                            <i class="fas fa-utensils"></i>
+                                        </div>
+                                        <div class="edibility-text">
+                                            <h5>Edibility Information</h5>
+                                            <p class="edibility-status"></p>
+                                            <p class="edibility-details"></p>
+                                        </div>
+                                    </div>
+                                    <div class="nutrition-info">
+                                        <div class="nutrition-icon">
+                                            <i class="fas fa-heartbeat"></i>
+                                        </div>
+                                        <div class="nutrition-text">
+                                            <h5>Nutritional Benefits</h5>
+                                            <p class="nutrition-details"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="error" class="error-box"></div>
+                        </div>
+                    </div>
+                </div>
+		</div>
+			</div>
+			 
+        <div class="how-it-works-section my-5" id="how-it-works">
+            <h2 class="text-center mb-4">How It Works</h2>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">1</div>
+                        <i class="fas fa-upload fa-2x mb-3"></i>
+                        <h4>Upload Image</h4>
+                        <p>Upload a clear image of a fruit or vegetable</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">2</div>
+                        <i class="fas fa-brain fa-2x mb-3"></i>
+                        <h4>AI Analysis</h4>
+                        <p>Our deep learning model analyzes the image</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">3</div>
+                        <i class="fas fa-check-circle fa-2x mb-3"></i>
+                        <h4>Get Results</h4>
+                        <p>Receive accurate identification results</p>
+                    </div>
+		  </div>
+		</div>
+		</div>
+    </div>
+
+    <footer class="footer mt-5 py-4">
+        <div class="container text-center">
+            <p>© 2025 Fruit & Vegetable Recognition System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="animated-background">
+        <div class="fruit-vegetable-particles"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}" type="text/javascript"></script>
+</body>
+
+</html>

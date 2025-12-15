@@ -1,0 +1,405 @@
+{% extends "layout.html" %}
+
+{% block title %}Smart Identification and Edibility Detection System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center" data-aos="fade-up">
+    <h1 class="display-5 fw-bold mb-3">
+        <i class="fas fa-leaf me-3 text-success"></i>
+        Smart Identification and Edibility Detection System
+    </h1>
+    <p class="lead mb-4">
+        Advanced AI-powered platform that detects fruits and vegetables in real time, evaluates ripeness and quality, and unlocks rich nutritional insights.
+    </p>
+    <div class="d-flex justify-content-center flex-wrap gap-3">
+        <a href="/detect" class="btn btn-primary btn-lg">
+            <i class="fas fa-camera me-2"></i>Start Detection
+        </a>
+        <a href="/webcam" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-video me-2"></i>Live Webcam
+        </a>
+        <a href="/analytics" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-chart-bar me-2"></i>View Insights
+        </a>
+    </div>
+</div>
+
+<!-- Features Grid -->
+<div class="row g-4 justify-content-center mb-5">
+    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-brain fa-3x text-primary"></i>
+                </div>
+                <h5 class="card-title">AI Recognition</h5>
+                <p class="card-text">
+                    Advanced YOLO-based object detection for accurate identification 
+                    of fruits and vegetables with high confidence scores.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-clock fa-3x text-warning"></i>
+                </div>
+                <h5 class="card-title">Ripeness Analysis</h5>
+                <p class="card-text">
+                    Intelligent color and texture analysis to determine ripeness levels 
+                    (unripe, ripe, overripe) with detailed metrics.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-award fa-3x text-info"></i>
+                </div>
+                <h5 class="card-title">Quality Assessment</h5>
+                <p class="card-text">
+                    Comprehensive quality evaluation detecting defects, mold, bruising, 
+                    and providing quality scores (good/average/poor).
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="400">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-heartbeat fa-3x text-success"></i>
+                </div>
+                <h5 class="card-title">Nutritional Information</h5>
+                <p class="card-text">
+                    Detailed nutrition facts including calories, vitamins, minerals, 
+                    and dietary information for informed consumption decisions.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="500">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-exclamation-triangle fa-3x text-danger"></i>
+                </div>
+                <h5 class="card-title">Health Alerts</h5>
+                <p class="card-text">
+                    Important health warnings for allergies, medical conditions, 
+                    and consumption advice to ensure safe eating practices.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="600">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="mb-3">
+                    <i class="fas fa-volume-up fa-3x text-secondary"></i>
+                </div>
+                <h5 class="card-title">Voice Assistance</h5>
+                <p class="card-text">
+                    Text-to-speech functionality for accessibility, providing 
+                    audio feedback of detection results and health information.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto">
+        <h2 class="text-center mb-4" data-aos="fade-up">
+            <i class="fas fa-cogs me-2"></i>How It Works
+        </h2>
+        
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="fade-right">
+                <div class="text-center">
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-camera fa-2x"></i>
+                    </div>
+                    <h5>1. Capture Image</h5>
+                    <p class="text-muted">Upload an image or use webcam for real-time detection</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4" data-aos="fade-up">
+                <div class="text-center">
+                    <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-brain fa-2x"></i>
+                    </div>
+                    <h5>2. AI Analysis</h5>
+                    <p class="text-muted">Advanced algorithms analyze ripeness, quality, and nutritional content</p>
+                </div>
+            </div>
+            
+            <div class="col-md-4" data-aos="fade-left">
+                <div class="text-center">
+                    <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                        <i class="fas fa-chart-bar fa-2x"></i>
+                    </div>
+                    <h5>3. Get Results</h5>
+                    <p class="text-muted">Receive comprehensive analysis with health advice and recommendations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Capabilities -->
+<div class="row mb-5">
+    <div class="col-lg-6" data-aos="fade-right">
+        <h3 class="mb-4">
+            <i class="fas fa-list-check me-2"></i>System Capabilities
+        </h3>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <span>Real-time object detection using YOLO models</span>
+            </li>
+            <li class="list-group-item d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <span>Color and texture-based ripeness analysis</span>
+            </li>
+            <li class="list-group-item d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <span>Defect detection and quality scoring</span>
+            </li>
+            <li class="list-group-item d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <span>Comprehensive nutritional database</span>
+            </li>
+            <li class="list-group-item d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <span>Health alerts and medical condition warnings</span>
+            </li>
+            <li class="list-group-item d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <span>Seasonal food suggestions</span>
+            </li>
+            <li class="list-group-item d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <span>Voice assistance for accessibility</span>
+            </li>
+            <li class="list-group-item d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <span>Detection history and analytics</span>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="col-lg-6" data-aos="fade-left">
+        <h3 class="mb-4">
+            <i class="fas fa-chart-line me-2"></i>Detection Statistics
+        </h3>
+        <div class="row g-3">
+            <div class="col-6">
+                <div class="card bg-primary text-white text-center">
+                    <div class="card-body">
+                        <h4 class="mb-0" id="totalDetections">0</h4>
+                        <small>Total Detections</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card bg-success text-white text-center">
+                    <div class="card-body">
+                        <h4 class="mb-0" id="avgConfidence">0%</h4>
+                        <small>Avg Confidence</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card bg-info text-white text-center">
+                    <div class="card-body">
+                        <h4 class="mb-0" id="uniqueItems">0</h4>
+                        <small>Unique Items</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card bg-warning text-dark text-center">
+                    <div class="card-body">
+                        <h4 class="mb-0" id="todayDetections">0</h4>
+                        <small>Today's Detections</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <h5>Recent Activity</h5>
+            <div id="recentActivity" class="list-group list-group-flush">
+                <div class="text-muted text-center py-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No recent activity
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Technology Stack -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="text-center mb-4" data-aos="fade-up">
+            <i class="fas fa-microchip me-2"></i>Technology Stack
+        </h3>
+        <div class="row g-3 justify-content-center">
+            <div class="col-md-2 col-4 text-center" data-aos="zoom-in" data-aos-delay="100">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fab fa-python fa-2x text-primary mb-2"></i>
+                        <h6>Python</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center" data-aos="zoom-in" data-aos-delay="200">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-flask fa-2x text-success mb-2"></i>
+                        <h6>Flask</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center" data-aos="zoom-in" data-aos-delay="300">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-brain fa-2x text-info mb-2"></i>
+                        <h6>TensorFlow</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center" data-aos="zoom-in" data-aos-delay="400">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-eye fa-2x text-warning mb-2"></i>
+                        <h6>OpenCV</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center" data-aos="zoom-in" data-aos-delay="500">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fab fa-bootstrap fa-2x text-primary mb-2"></i>
+                        <h6>Bootstrap</h6>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 text-center" data-aos="zoom-in" data-aos-delay="600">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-database fa-2x text-secondary mb-2"></i>
+                        <h6>SQLite</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="text-center" data-aos="fade-up">
+    <div class="card cta-card text-white border-0">
+        <div class="card-body py-5">
+            <h2 class="mb-3">Ready to Start Detecting?</h2>
+            <p class="lead mb-4">
+                Experience the power of AI-driven food recognition and analysis
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="/detect" class="btn btn-light btn-lg">
+                    <i class="fas fa-camera me-2"></i>Upload Image
+                </a>
+                <a href="/webcam" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-video me-2"></i>Live Detection
+                </a>
+                <a href="/analytics" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-chart-bar me-2"></i>View Analytics
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Load statistics
+    loadStatistics();
+    loadRecentActivity();
+    
+    function loadStatistics() {
+        fetch('/api/analytics')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const analytics = data.analytics;
+                let totalDetections = 0;
+                let totalConfidence = 0;
+                let uniqueItems = new Set();
+                let todayDetections = 0;
+                const today = new Date().toDateString();
+                
+                analytics.forEach(item => {
+                    totalDetections += item.detection_count;
+                    totalConfidence += item.avg_confidence * item.detection_count;
+                    uniqueItems.add(item.item_name);
+                    
+                    // Count today's detections (simplified)
+                    if (item.last_detected && new Date(item.last_detected).toDateString() === today) {
+                        todayDetections += item.detection_count;
+                    }
+                });
+                
+                const avgConfidence = totalDetections > 0 ? (totalConfidence / totalDetections) : 0;
+                
+                document.getElementById('totalDetections').textContent = totalDetections;
+                document.getElementById('avgConfidence').textContent = `${(avgConfidence * 100).toFixed(0)}%`;
+                document.getElementById('uniqueItems').textContent = uniqueItems.size;
+                document.getElementById('todayDetections').textContent = todayDetections;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading statistics:', error);
+        });
+    }
+    
+    function loadRecentActivity() {
+        fetch('/api/history')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && data.history.length > 0) {
+                const recentActivity = document.getElementById('recentActivity');
+                recentActivity.innerHTML = data.history.slice(0, 5).map(item => `
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${item.name}</strong>
+                            <br>
+                            <small class="text-muted">${new Date(item.timestamp).toLocaleString()}</small>
+                        </div>
+                        <span class="badge bg-success rounded-pill">${(item.confidence * 100).toFixed(0)}%</span>
+                    </div>
+                `).join('');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading recent activity:', error);
+        });
+    }
+});
+</script>
+{% endblock %} 

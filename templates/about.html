@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+
+{% block title %}About - Fruit & Vegetable Recognition{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- About Section -->
+    <section class="about-section" data-aos="fade-up">
+        <div class="row">
+            <div class="col-md-6">
+                <h2 class="mb-4">About Our System</h2>
+                <p class="lead">Our Fruit & Vegetable Recognition System uses advanced deep learning technology to accurately identify various fruits and vegetables from images.</p>
+                <p>The system is built using state-of-the-art convolutional neural networks (CNN) and is trained on a comprehensive dataset of fruits and vegetables. It can identify over 100 different types of produce with high accuracy.</p>
+            </div>
+            <div class="col-md-6" data-aos="fade-left">
+                <div class="about-image">
+                    <img src="{{ url_for('static', filename='images/about-image.png') }}" alt="About Our System" class="img-fluid rounded shadow">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section class="technology-section py-5" data-aos="fade-up">
+        <h2 class="text-center mb-5">Technology Stack</h2>
+        <div class="row">
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Deep Learning</h3>
+                    <p>Powered by TensorFlow and Keras for accurate image recognition</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3>Web Framework</h3>
+                    <p>Built with Flask for robust and scalable web application</p>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="fade-up" data-aos-delay="300">
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <i class="fas fa-database"></i>
+                    </div>
+                    <h3>Database</h3>
+                    <p>SQLite for efficient storage of detection history</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section py-5 bg-light" data-aos="fade-up">
+        <h2 class="text-center mb-5">Key Features</h2>
+        <div class="row">
+            <div class="col-md-6" data-aos="fade-right">
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Real-time image recognition</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>High accuracy detection</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Detailed nutritional information</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Edibility status and details</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6" data-aos="fade-left">
+                <div class="feature-list">
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Detection history tracking</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Search functionality</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>User-friendly interface</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <span>Responsive design</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-section py-5" data-aos="fade-up">
+        <h2 class="text-center mb-5">Contact Us</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="contact-card">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="contact-info">
+                                <h4>Get in Touch</h4>
+                                <p><i class="fas fa-envelope mr-2"></i>support@srhv</p>
+                                <p><i class="fas fa-phone mr-2"></i>+1 234 567 890</p>
+                                <p><i class="fas fa-map-marker-alt mr-2"></i>123 Tech Street, Digital City</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <form class="contact-form">
+                                <div class="form-group">
+                                    <input type="text" class="form-control" placeholder="Your Name">
+                                </div>
+                                <div class="form-group">
+                                    <input type="email" class="form-control" placeholder="Your Email">
+                                </div>
+                                <div class="form-group">
+                                    <textarea class="form-control" rows="3" placeholder="Your Message"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %} 

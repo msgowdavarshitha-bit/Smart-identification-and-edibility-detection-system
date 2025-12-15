@@ -1,0 +1,664 @@
+{% extends "layout.html" %}
+
+{% block title %}Smart Detection - Fruit & Vegetable Recognition{% endblock %}
+
+{% block content %}
+<div class="detect-layout">
+        <!-- Upload Section -->
+    <div class="detect-column" data-aos="fade-right">
+        <div class="card detect-card h-100">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">
+                        <i class="fas fa-camera me-2"></i>Upload Image
+                    </h2>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <i class="fas fa-cloud-upload-alt fa-3x mb-3 text-primary"></i>
+                            <h4>Drag & Drop Image Here</h4>
+                            <p class="text-muted">or</p>
+                            <label for="imageInput" class="btn btn-primary">
+                                <i class="fas fa-folder-open me-2"></i>Choose File
+                                <input type="file" id="imageInput" accept="image/*" hidden>
+                            </label>
+                            <p class="mt-3 text-muted">
+                                <small>Supported formats: JPG, JPEG, PNG, GIF, BMP (Max: 16MB)</small>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="img-preview mt-4" id="imagePreviewContainer" style="display: none;">
+                        <div id="imagePreview" class="text-center"></div>
+                    </div>
+                    
+                    <button class="btn btn-primary btn-lg w-100 mt-4" id="detectBtn" disabled>
+                        <i class="fas fa-search me-2"></i>Analyze Image
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+    <div class="detect-column" data-aos="fade-left">
+        <div class="card detect-card h-100">
+                <div class="card-body">
+                    <h2 class="card-title mb-4">
+                        <i class="fas fa-chart-bar me-2"></i>Analysis Results
+                    </h2>
+                    
+                    <!-- Loader -->
+                    <div id="loader" class="loader" style="display: none;">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-3">Analyzing image...</p>
+                        <div class="progress mt-3">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                 role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Results -->
+                    <div id="results" style="display: none;">
+                        <!-- Main Detection Result -->
+                        <div class="prediction-card mb-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h3 id="predictionTitle" class="mb-2"></h3>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="badge bg-success me-2">Confidence</span>
+                                        <span id="predictionConfidence" class="fw-bold"></span>
+                                    </div>
+                                    <div class="edibility-score" id="edibilityScore"></div>
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            <span id="scientificName"></span> | 
+                                            <span id="category"></span> | 
+                                            <span id="origin"></span>
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-center">
+                                    <i class="fas fa-leaf fa-4x mb-2"></i>
+                                    <div class="small">Smart Detection</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ripeness Analysis -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-warning text-dark">
+                                <i class="fas fa-clock me-2"></i>Ripeness Analysis
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Ripeness Level:</span>
+                                    <span id="ripenessLevel" class="ripeness-indicator"></span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Confidence:</span>
+                                    <span id="ripenessConfidence"></span>
+                                </div>
+                                <div id="ripenessDetails" class="small text-muted"></div>
+                            </div>
+                        </div>
+
+                        <!-- Quality Assessment -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-info text-white">
+                                <i class="fas fa-award me-2"></i>Quality Assessment
+                            </div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Quality Level:</span>
+                                    <span id="qualityLevel" class="quality-indicator"></span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span>Quality Score:</span>
+                                    <span id="qualityScore"></span>
+                                </div>
+                                <div id="defectsList" class="mt-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Nutritional Information -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-success text-white">
+                                <i class="fas fa-heartbeat me-2"></i>Nutritional Information
+                            </div>
+                            <div class="card-body">
+                                <div class="nutrition-grid" id="nutritionGrid"></div>
+                            </div>
+                        </div>
+
+                        <!-- Health Alerts -->
+                        <div class="card mb-3" id="healthAlertsCard" style="display: none;">
+                            <div class="card-header bg-danger text-white">
+                                <i class="fas fa-exclamation-triangle me-2"></i>Health Alerts
+                            </div>
+                            <div class="card-body">
+                                <div id="healthAlertsList"></div>
+                            </div>
+                        </div>
+
+                        <!-- Cooking Advice -->
+                        <div class="card mb-3">
+                            <div class="card-header bg-primary text-white">
+                                <i class="fas fa-utensils me-2"></i>Cooking & Consumption Advice
+                            </div>
+                            <div class="card-body">
+                                <p id="cookingAdvice" class="mb-2"></p>
+                                <div id="culturalUses" class="mt-2"></div>
+                            </div>
+                        </div>
+
+                        <!-- Seasonal Information -->
+                        <div class="card mb-3" id="seasonalCard" style="display: none;">
+                            <div class="card-header bg-secondary text-white">
+                                <i class="fas fa-calendar-alt me-2"></i>Seasonal Information
+                            </div>
+                            <div class="card-body">
+                                <div id="seasonalInfo"></div>
+                                <div id="seasonalSuggestions" class="mt-3"></div>
+                            </div>
+                        </div>
+
+                        <!-- Medical Conditions -->
+                        <div class="card mb-3" id="medicalCard" style="display: none;">
+                            <div class="card-header bg-warning text-dark">
+                                <i class="fas fa-user-md me-2"></i>Medical Considerations
+                            </div>
+                            <div class="card-body">
+                                <div id="medicalConditions"></div>
+                            </div>
+                        </div>
+
+                        <!-- Allergies -->
+                        <div class="card mb-3" id="allergiesCard" style="display: none;">
+                            <div class="card-header bg-danger text-white">
+                                <i class="fas fa-allergies me-2"></i>Allergy Information
+                            </div>
+                            <div class="card-body">
+                                <div id="allergiesInfo"></div>
+                            </div>
+                        </div>
+
+                        <!-- Health Benefits -->
+                        <div class="card mb-3" id="healthBenefitsCard" style="display: none;">
+                            <div class="card-header bg-success text-white">
+                                <i class="fas fa-heart me-2"></i>Health Benefits
+                            </div>
+                            <div class="card-body">
+                                <div id="healthBenefitsList"></div>
+                            </div>
+                        </div>
+
+                        <!-- Storage Tips -->
+                        <div class="card mb-3" id="storageTipsCard" style="display: none;">
+                            <div class="card-header bg-info text-white">
+                                <i class="fas fa-archive me-2"></i>Storage Tips
+                            </div>
+                            <div class="card-body">
+                                <div id="storageTipsList"></div>
+                            </div>
+                        </div>
+
+                        <!-- Preparation Tips -->
+                        <div class="card mb-3" id="preparationTipsCard" style="display: none;">
+                            <div class="card-header bg-primary text-white">
+                                <i class="fas fa-utensils me-2"></i>Preparation Tips
+                            </div>
+                            <div class="card-body">
+                                <div id="preparationTipsList"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Error Display -->
+                    <div id="error" class="alert alert-danger" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadArea = document.getElementById('uploadArea');
+    const imageInput = document.getElementById('imageInput');
+    const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+    const imagePreview = document.getElementById('imagePreview');
+    const detectBtn = document.getElementById('detectBtn');
+    const loader = document.getElementById('loader');
+    const results = document.getElementById('results');
+    const error = document.getElementById('error');
+
+    // Function to check if detected item is a fruit or vegetable
+    function isFruitOrVegetable(itemName) {
+        const fruitsAndVegetables = [
+            'apple', 'banana', 'orange', 'strawberry', 'grape', 'cherry', 'peach', 'pear', 'plum',
+            'apricot', 'avocado', 'blueberry', 'cantaloupe', 'carambula', 'cauliflower', 'chestnut',
+            'clementine', 'cocos', 'dates', 'eggplant', 'ginger', 'granadilla', 'grapefruit',
+            'guava', 'hazelnut', 'huckleberry', 'kaki', 'kiwi', 'kohlrabi', 'kumquats', 'lemon',
+            'lime', 'lychee', 'mandarine', 'mango', 'mangostan', 'maracuja', 'melon', 'mulberry',
+            'nectarine', 'nut', 'onion', 'papaya', 'passion', 'peach', 'pear', 'pepino', 'pepper',
+            'physalis', 'pineapple', 'pitahaya', 'plum', 'pomegranate', 'pomelo', 'potato', 'quince',
+            'rambutan', 'raspberry', 'redcurrant', 'salak', 'tamarillo', 'tangelo', 'tomato', 'walnut',
+            'beetroot', 'carrot', 'cucumber', 'lettuce', 'spinach', 'broccoli', 'cabbage', 'corn',
+            'garlic', 'mushroom', 'pepper', 'pumpkin', 'squash', 'turnip', 'radish', 'celery',
+            'asparagus', 'artichoke', 'brussels', 'sprouts', 'leek', 'fennel', 'parsley', 'cilantro'
+        ];
+        
+        const itemLower = itemName.toLowerCase();
+        return fruitsAndVegetables.some(item => itemLower.includes(item));
+    }
+
+    // Drag and drop functionality
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFile(files[0]);
+        }
+    });
+
+    // File input change
+    imageInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            handleFile(e.target.files[0]);
+        }
+    });
+
+    // Handle file selection
+    function handleFile(file) {
+        if (!file.type.startsWith('image/')) {
+            showError('Please select a valid image file.');
+            return;
+        }
+
+        if (file.size > 16 * 1024 * 1024) {
+            showError('File size must be less than 16MB.');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            imagePreview.innerHTML = `<img src="${e.target.result}" class="img-fluid rounded" style="max-height: 300px;">`;
+            imagePreviewContainer.style.display = 'block';
+            detectBtn.disabled = false;
+            hideError();
+        };
+        reader.readAsDataURL(file);
+    }
+
+    // Detection button click
+    detectBtn.addEventListener('click', function() {
+        const file = imageInput.files[0];
+        if (!file) {
+            showError('Please select an image first.');
+            return;
+        }
+
+        detectImage(file);
+    });
+
+    // Perform detection
+    function detectImage(file) {
+        const formData = new FormData();
+        formData.append('image', file);
+
+        // Show loader
+        loader.style.display = 'block';
+        results.style.display = 'none';
+        hideError();
+        detectBtn.disabled = true;
+
+        // Simulate progress
+        const progressBar = document.querySelector('.progress-bar');
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+            progress += Math.random() * 20;
+            if (progress > 90) progress = 90;
+            progressBar.style.width = progress + '%';
+        }, 200);
+
+        fetch('/api/predict', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            clearInterval(progressInterval);
+            progressBar.style.width = '100%';
+            
+            setTimeout(() => {
+                loader.style.display = 'none';
+                if (data.success && data.detection) {
+                    if (isFruitOrVegetable(data.detection.name)) {
+                        displayResults(data.detection);
+                    } else {
+                        showError('No fruit or vegetable detected. Please upload an image containing a fruit or vegetable.');
+                    }
+                } else {
+                    // Handle "No objects detected" case with a friendly message
+                    const errorMessage = data.message || data.error || 'Detection failed.';
+                    if (errorMessage.toLowerCase().includes('no') && 
+                        (errorMessage.toLowerCase().includes('fruit') || 
+                         errorMessage.toLowerCase().includes('vegetable') || 
+                         errorMessage.toLowerCase().includes('object'))) {
+                        showError('⚠️ No fruits or vegetables detected in this image.\n\nPlease try:\n• Uploading a clear image of a fruit or vegetable\n• Ensuring good lighting\n• Making sure the fruit/vegetable is the main subject\n• Using a different image');
+                    } else {
+                        showError(errorMessage);
+                    }
+                }
+                detectBtn.disabled = false;
+            }, 500);
+        })
+        .catch(err => {
+            clearInterval(progressInterval);
+            loader.style.display = 'none';
+            detectBtn.disabled = false;
+            showError('Network error. Please try again.');
+            console.error('Error:', err);
+        });
+    }
+
+    // Display results
+    function displayResults(detection) {
+        results.style.display = 'block';
+        
+        // Main detection result
+        document.getElementById('predictionTitle').textContent = detection.name;
+        document.getElementById('predictionConfidence').textContent = 
+            `${(detection.confidence * 100).toFixed(1)}%`;
+        
+        // Scientific name, category, and origin
+        document.getElementById('scientificName').textContent = detection.scientific_name || 'Unknown';
+        document.getElementById('category').textContent = detection.category || 'Fruit/Vegetable';
+        document.getElementById('origin').textContent = detection.origin || 'Unknown';
+        
+        // Edibility score - handle both old and new formats
+        const edibilityScore = document.getElementById('edibilityScore');
+        let score, scoreText;
+        
+        if (typeof detection.edibility_score === 'object') {
+            score = parseFloat(detection.edibility_score.score) / 100;
+            scoreText = detection.edibility_score.score;
+        } else {
+            score = detection.edibility_score;
+            scoreText = `${(score * 100).toFixed(0)}%`;
+        }
+        
+        edibilityScore.textContent = `${scoreText} Edible`;
+        
+        if (score >= 0.8) {
+            edibilityScore.className = 'edibility-score score-excellent';
+        } else if (score >= 0.6) {
+            edibilityScore.className = 'edibility-score score-good';
+        } else if (score >= 0.4) {
+            edibilityScore.className = 'edibility-score score-fair';
+        } else {
+            edibilityScore.className = 'edibility-score score-poor';
+        }
+
+        // Ripeness analysis
+        const ripeness = detection.ripeness;
+        const ripenessLevel = document.getElementById('ripenessLevel');
+        
+        // Handle both string and object formats
+        let ripenessText, ripenessConfidence, ripenessDetails;
+        
+        if (typeof ripeness === 'string') {
+            ripenessText = ripeness.charAt(0).toUpperCase() + ripeness.slice(1);
+            ripenessConfidence = 'N/A';
+            ripenessDetails = 'Basic ripeness analysis';
+        } else if (ripeness && typeof ripeness === 'object') {
+            const levelValue = ripeness.level || ripeness.ripeness || 'Unknown';
+            ripenessText = levelValue.charAt(0).toUpperCase() + levelValue.slice(1);
+            ripenessConfidence = ripeness.confidence || 'N/A';
+            
+            // Handle detailed analysis
+            if (ripeness.analysis && ripeness.analysis.indicators) {
+                ripenessDetails = ripeness.analysis.indicators;
+            } else if (ripeness.analysis && ripeness.analysis.recommendations) {
+                ripenessDetails = ripeness.analysis.recommendations.join(', ');
+            } else if (ripeness.characteristics && ripeness.characteristics.length > 0) {
+                ripenessDetails = ripeness.characteristics.join(', ');
+            } else if (ripeness.color_analysis) {
+                ripenessDetails = `Color analysis: Hue ${ripeness.color_analysis.hue.toFixed(1)}, ` +
+                                `Saturation ${ripeness.color_analysis.saturation.toFixed(1)}, ` +
+                                `Brightness ${ripeness.color_analysis.brightness.toFixed(1)}`;
+            } else {
+                ripenessDetails = 'Detailed ripeness analysis';
+            }
+        } else {
+            ripenessText = 'Unknown';
+            ripenessConfidence = 'N/A';
+            ripenessDetails = 'Unable to analyze ripeness';
+        }
+        
+        ripenessLevel.textContent = ripenessText;
+        ripenessLevel.className = `ripeness-indicator ripeness-${ripenessText.toLowerCase().replace(' ', '-')}`;
+        
+        document.getElementById('ripenessConfidence').textContent = ripenessConfidence;
+        document.getElementById('ripenessDetails').textContent = ripenessDetails;
+
+        // Quality assessment
+        const quality = detection.quality;
+        const qualityLevel = document.getElementById('qualityLevel');
+        
+        // Handle quality data
+        let qualityText, qualityScore, defectsList;
+        
+        if (quality && typeof quality === 'object') {
+            // Use the level from the new format if available
+            if (quality.level) {
+                qualityText = quality.level;
+                qualityScore = quality.score || 'N/A';
+            } else {
+                // Fallback to old format
+                const score = quality.score || 0;
+                if (score >= 0.8) {
+                    qualityText = 'Excellent';
+                } else if (score >= 0.6) {
+                    qualityText = 'Good';
+                } else if (score >= 0.4) {
+                    qualityText = 'Fair';
+                } else {
+                    qualityText = 'Poor';
+                }
+                qualityScore = `${(score * 100).toFixed(1)}%`;
+            }
+            
+            // Handle defects
+            if (quality.defects && quality.defects.length > 0) {
+                defectsList = '<strong>Detected Issues:</strong><ul class="mt-2 mb-0">' +
+                    quality.defects.map(defect => `<li>${defect}</li>`).join('') + '</ul>';
+            } else {
+                defectsList = '<span class="text-success"><i class="fas fa-check me-1"></i>No defects detected</span>';
+            }
+        } else {
+            qualityText = 'Unknown';
+            qualityScore = 'N/A';
+            defectsList = '<span class="text-muted">Quality analysis not available</span>';
+        }
+        
+        qualityLevel.textContent = qualityText;
+        qualityLevel.className = `quality-indicator quality-${qualityText.toLowerCase()}`;
+        
+        document.getElementById('qualityScore').textContent = qualityScore;
+        document.getElementById('defectsList').innerHTML = defectsList;
+
+        // Nutritional information
+        const nutritionGrid = document.getElementById('nutritionGrid');
+        const nutrition = detection.nutrition_info;
+        if (nutrition && Object.keys(nutrition).length > 0) {
+            nutritionGrid.innerHTML = Object.entries(nutrition)
+                .map(([key, value]) => `
+                    <div class="nutrition-item">
+                        <div class="fw-bold">${key.replace(/_/g, ' ').toUpperCase()}</div>
+                        <div>${value}</div>
+                    </div>
+                `).join('');
+        } else {
+            nutritionGrid.innerHTML = '<p class="text-muted">No nutritional information available</p>';
+        }
+
+        // Health alerts
+        const healthAlertsCard = document.getElementById('healthAlertsCard');
+        const healthAlertsList = document.getElementById('healthAlertsList');
+        if (detection.health_alerts && detection.health_alerts.length > 0) {
+            healthAlertsList.innerHTML = detection.health_alerts
+                .map(alert => `<div class="health-alert"><i class="fas fa-exclamation-triangle me-2"></i>${alert}</div>`)
+                .join('');
+            healthAlertsCard.style.display = 'block';
+        } else {
+            healthAlertsCard.style.display = 'none';
+        }
+
+        // Cooking advice
+        document.getElementById('cookingAdvice').textContent = detection.cooking_advice || 'No cooking advice available.';
+        
+        const culturalUses = document.getElementById('culturalUses');
+        if (detection.cultural_uses && detection.cultural_uses.length > 0) {
+            culturalUses.innerHTML = '<strong>Cultural Uses:</strong><br>' + 
+                detection.cultural_uses.map(use => `<span class="cultural-use">${use}</span>`).join(' ');
+        } else {
+            culturalUses.innerHTML = '';
+        }
+
+        // Seasonal information
+        const seasonalCard = document.getElementById('seasonalCard');
+        const seasonalInfo = document.getElementById('seasonalInfo');
+        const seasonalSuggestions = document.getElementById('seasonalSuggestions');
+        
+        if (detection.seasonal_info && detection.seasonal_info.current_season) {
+            seasonalInfo.innerHTML = `<strong>Current Season:</strong> ${detection.seasonal_info.current_season.charAt(0).toUpperCase() + detection.seasonal_info.current_season.slice(1)}`;
+            
+            if (detection.seasonal_info.suggestions && detection.seasonal_info.suggestions.length > 0) {
+                seasonalSuggestions.innerHTML = `
+                    <strong>Seasonal Suggestions:</strong>
+                    <div class="seasonal-suggestion mt-2">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Try these seasonal items: ${detection.seasonal_info.suggestions.join(', ')}
+                    </div>
+                `;
+            }
+            seasonalCard.style.display = 'block';
+        } else {
+            seasonalCard.style.display = 'none';
+        }
+
+        // Medical conditions
+        const medicalCard = document.getElementById('medicalCard');
+        const medicalConditions = document.getElementById('medicalConditions');
+        if (detection.medical_conditions && Object.keys(detection.medical_conditions).length > 0) {
+            medicalConditions.innerHTML = Object.entries(detection.medical_conditions)
+                .map(([condition, advice]) => `
+                    <div class="mb-2">
+                        <strong>${condition.charAt(0).toUpperCase() + condition.slice(1)}:</strong> ${advice}
+                    </div>
+                `).join('');
+            medicalCard.style.display = 'block';
+        } else {
+            medicalCard.style.display = 'none';
+        }
+
+        // Allergies
+        const allergiesCard = document.getElementById('allergiesCard');
+        const allergiesInfo = document.getElementById('allergiesInfo');
+        if (detection.allergies && detection.allergies.length > 0) {
+            allergiesInfo.innerHTML = detection.allergies
+                .map(allergy => `<div class="health-alert"><i class="fas fa-allergies me-2"></i>${allergy}</div>`)
+                .join('');
+            allergiesCard.style.display = 'block';
+        } else {
+            allergiesCard.style.display = 'none';
+        }
+
+        // Health Benefits
+        const healthBenefitsCard = document.getElementById('healthBenefitsCard');
+        const healthBenefitsList = document.getElementById('healthBenefitsList');
+        if (detection.health_benefits && detection.health_benefits.length > 0) {
+            healthBenefitsList.innerHTML = detection.health_benefits
+                .map(benefit => `<div class="health-benefit"><i class="fas fa-check-circle me-2 text-success"></i>${benefit}</div>`)
+                .join('');
+            healthBenefitsCard.style.display = 'block';
+        } else {
+            healthBenefitsCard.style.display = 'none';
+        }
+
+        // Storage Tips
+        const storageTipsCard = document.getElementById('storageTipsCard');
+        const storageTipsList = document.getElementById('storageTipsList');
+        if (detection.storage_tips && detection.storage_tips.length > 0) {
+            storageTipsList.innerHTML = detection.storage_tips
+                .map(tip => `<div class="storage-tip"><i class="fas fa-lightbulb me-2 text-info"></i>${tip}</div>`)
+                .join('');
+            storageTipsCard.style.display = 'block';
+        } else {
+            storageTipsCard.style.display = 'none';
+        }
+
+        // Preparation Tips
+        const preparationTipsCard = document.getElementById('preparationTipsCard');
+        const preparationTipsList = document.getElementById('preparationTipsList');
+        if (detection.preparation_tips && detection.preparation_tips.length > 0) {
+            preparationTipsList.innerHTML = detection.preparation_tips
+                .map(tip => `<div class="preparation-tip"><i class="fas fa-utensils me-2 text-primary"></i>${tip}</div>`)
+                .join('');
+            preparationTipsCard.style.display = 'block';
+        } else {
+            preparationTipsCard.style.display = 'none';
+        }
+
+        // Voice announcement
+        if (detection.name) {
+            const ripenessText = typeof detection.ripeness === 'string' ? 
+                detection.ripeness : (detection.ripeness?.level || 'Unknown');
+            const qualityText = detection.quality?.score ? 
+                (detection.quality.score >= 0.8 ? 'Excellent' : 
+                 detection.quality.score >= 0.6 ? 'Good' : 
+                 detection.quality.score >= 0.4 ? 'Fair' : 'Poor') : 'Unknown';
+            
+            const voiceText = `Detected ${detection.name} with ${(detection.confidence * 100).toFixed(0)}% confidence. ` +
+                            `Ripeness: ${ripenessText}. Quality: ${qualityText}. ` +
+                            `Edibility score: ${(detection.edibility_score * 100).toFixed(0)}%.`;
+            
+            fetch('/api/voice/speak', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ text: voiceText })
+            }).catch(err => console.error('Voice error:', err));
+        }
+    }
+
+    // Error handling
+    function showError(message) {
+        // Convert newlines to <br> for HTML display
+        const formattedMessage = message.replace(/\n/g, '<br>');
+        error.innerHTML = formattedMessage;
+        error.style.display = 'block';
+    }
+
+    function hideError() {
+        error.style.display = 'none';
+    }
+});
+</script>
+{% endblock %} 
