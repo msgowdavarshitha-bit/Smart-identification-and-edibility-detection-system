@@ -1,0 +1,23 @@
+{
+  "voice_enabled": true,
+  "use_mongodb": false,
+  "max_image_size": 800,
+  "detection_confidence_threshold": 0.5,
+  "quality_threshold": 0.22,
+  "supported_languages": [
+    "en",
+    "es",
+    "fr"
+  ],
+  "api_keys": {
+    "nutrition_api": "",
+    "weather_api": "",
+    "gemini_api": "AIzaSyCdValA_CvOXeLzKrWbK2WQFDKhSqRtD84"
+  },
+  "use_https": false,
+  "https_cert": "",
+  "https_key": "",
+  "enable_ripeness_analysis": true,
+  "enable_quality_assessment": true,
+  "enable_health_alerts": true
+}
